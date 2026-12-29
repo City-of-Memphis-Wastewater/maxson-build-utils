@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from ...helpers import WriteResult, write_str_to_file
+from ...helpers import WriteResult #, write_str_to_file
 from ...icons import bundled_icons, copy_stock_icons
 from ...pyproject import MaxsonPyProject
 

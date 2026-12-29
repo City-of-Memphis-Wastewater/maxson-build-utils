@@ -4,10 +4,10 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-logger = logging.getLogger(__name__)
-
 from ...helpers import WriteResult, write_str_to_file
 from ...pyproject import MaxsonPyProject
+
+logger = logging.getLogger(__name__)
 
 RAW_VERSION_FILE_STR = """
 # src/__IMPORT_NAME__/_version.py
