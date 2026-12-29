@@ -9,13 +9,11 @@ from pathlib import Path
 
 import pyhabitat
 
-logger = logging.getLogger(__name__)
-
-
 from ..core.know_target import DMG_DIST_DIR, get_pyproject
 from ..helpers import PyinsMode
 from ..state import get_pyinstaller_onedir_export_entrypoint_path
 
+logger = logging.getLogger(__name__)
 
 def purge_raw_unix_structure_from_macos_build(executable_descriptor: str, mode: PyinsMode) -> None:
     """Unused as far as i can tell. Removes duplicate CLI directories created by PyInstaller next to .app bundles."""
