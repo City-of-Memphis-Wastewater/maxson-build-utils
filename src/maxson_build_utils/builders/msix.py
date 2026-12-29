@@ -14,9 +14,6 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from ..helpers import IconFileType, PyinsMode, resolve_icon_filetype, resolve_icon_path
-from ..state import get_pyinstaller_onedir_export_entrypoint_path
-
 logger = logging.getLogger(__name__)
 
 

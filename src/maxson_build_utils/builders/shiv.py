@@ -15,6 +15,7 @@ from ..cli_utils import get_cli_commands
 from ..helpers import form_dynamic_name
 from ..pyproject import MaxsonPyProject
 
+logger = logging.getLogger(__name__)
 
 def run_command(
     cmd: list[str], check: bool = True, env: dict[str, str] | None = None
