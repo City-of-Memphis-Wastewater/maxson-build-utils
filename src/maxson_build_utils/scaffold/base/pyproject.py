@@ -6,11 +6,9 @@ import json
 from pathlib import Path
 from string import Template
 
-from maxson_build_utils.context import APP_NAME
-
 from ...config import get_config_mngr
 from ...helpers import WriteResult, write_str_to_file
-from ...names import get_default_identity_name, to_pascal_case
+from ...names import get_default_identity_name
 from ...pyproject import MaxsonPyProject
 
 config_mngr = get_config_mngr()

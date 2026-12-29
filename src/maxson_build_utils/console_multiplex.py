@@ -20,10 +20,6 @@ try:
 except ImportError:
     pass
 
-#CONSOLE = get_console_multiplexed(force=None, avoid=None, order=None)
-CONSOLE = get_console(force=None, avoid=None, order=None)
-ConsoleTypeDynamic = _console_typing()
-
 def _console_multiplex_check(
     force: ConsoleMultiplex | None = None,  # single
     avoid: set[ConsoleMultiplex] | None = None,  # set
@@ -35,7 +31,7 @@ def _console_multiplex_check(
         return ConsoleMultiplex.RICH
     else:
         return ConsoleMultiplex.NONE
-        
+
 def _console_typing():
     if BlindwindowConsole:
         return ConsoleMultiplex.BW
@@ -44,6 +40,7 @@ def _console_typing():
     else:
         return ConsoleMultiplex.NONE
 
+ConsoleTypeDynamic = _console_typing()
 
 class ConsoleMultiplex(str, Enum):
     RICH = "rich"
@@ -55,7 +52,8 @@ def _get_consoles_by_console_multiplex(
     console_multiplex: ConsoleMultiplex = ConsoleMultiplex.NONE,
 ) -> tuple[
     ConsoleTypeDynamic, ConsoleTypeDynamic
-]:  # all types are rich.console.Console, but we should probabky have a dummy type in case the rich import fails? or that would defeat thw purpose of type checking. mayne rich should be required, unless there is a non-rich Console, but that might be beyond the bounds of this design, which relies in rich.
+]:  # all types are rich.console.Console, but we should probably
+    # have a dummy type in case the rich import fails?
     """Return console_stderr and console_stdout in tuple"""
     if console_multiplex == ConsoleMultiplex.RICH:
         from rich.console import Console
@@ -87,6 +85,9 @@ def get_consoles(
         order=order,
     )
     return _get_consoles_by_console_multiplex(console_multiplex)
+
+#CONSOLE = get_console_multiplexed(force=None, avoid=None, order=None)
+CONSOLE = get_console(force=None, avoid=None, order=None)
 
 
 def demo():
