@@ -2,18 +2,21 @@
 # src/maxson_build_utils/cli.py
 import os
 import sys
-import pyhabitat
-from pyhabitat import probe_app_mode_mgu, AppMode
-import typer
-from typer.models import OptionInfo
 from pathlib import Path
-from typer_helptree import add_typer_helptree
-#from rich.console import Console
+
+import pyhabitat
+import typer
+
+# from rich.console import Console
 from blindwindow.core import (
     Console,
     get_spool_path,
     install_stream_wrappers,
 )
+from pyhabitat import AppMode, probe_app_mode_mgu
+from typer.models import OptionInfo
+from typer_helptree import add_typer_helptree
+
 from maxson_build_utils.logging_setup import (
     configure_logging_all_debug,
     configure_logging_for_application,
@@ -22,82 +25,94 @@ from maxson_build_utils.logging_setup import (
 
 logger = get_logger(__name__)
 
-from .context import DESCRIPTION_STR, APP_NAME, APP_DIR, CONFIG_PATH, ENV_PATH, SECRET_PATH, APP_NAME_PRETTY
-from .helpers import (print_write_results, PyinsMode, form_dynamic_name)
-from .gui_multiplex import GuiInterface
-from ._version import __version__
-
-from .cli_dworshak import dworshak_config as run_dworshak_config
-from maxson_build_utils.pyproject import MaxsonPyProject
-
 from maxson_build_utils.builders import (
+    BuildozerMode,
     TargetBuild,
-    validate_build_target, 
+    build_buildozer,
+    build_debian_package,
+    build_flatpak,
+    build_linux_appimage,
+    build_macos_dmg,
+    build_msix,
     run_build_executable,
     run_build_pyz,
-    build_macos_dmg,
-    build_debian_package,
-    build_linux_appimage,
-    build_msix,
-    build_flatpak,
-    build_buildozer,
-    BuildozerMode,
+    validate_build_target,
 )
 from maxson_build_utils.builders.pyinstaller import run_build_from_spec
-
 from maxson_build_utils.helpers import PyinsMode
-from maxson_build_utils.vendor import run_vendor_wheels, run_vendor_site_packages, VENDOR_SITE_PACKAGES_DIR, VENDOR_WHEELS_DIR, DIST_WHEELS_DIR, DEFAULT_EXTRA_ARGS
+from maxson_build_utils.pyproject import MaxsonPyProject
+from maxson_build_utils.vendor import (
+    DEFAULT_EXTRA_ARGS,
+    DIST_WHEELS_DIR,
+    VENDOR_SITE_PACKAGES_DIR,
+    VENDOR_WHEELS_DIR,
+    run_vendor_site_packages,
+    run_vendor_wheels,
+)
+
+from ._version import __version__
+from .cli_dworshak import dworshak_config as run_dworshak_config
+from .context import (
+    APP_DIR,
+    APP_NAME,
+    APP_NAME_PRETTY,
+    CONFIG_PATH,
+    DESCRIPTION_STR,
+    ENV_PATH,
+    SECRET_PATH,
+)
+from .gui_multiplex import GuiInterface
+from .helpers import PyinsMode, form_dynamic_name, print_write_results
 from .pyproject import PyProject, format_value
 from .scaffold.base import (
-    run_init_pyproject,
     run_init_changelog,
-    run_init_gitignore,
     run_init_git,
-    run_init_readme,
+    run_init_gitignore,
     run_init_manifest,
+    run_init_pyproject,
+    run_init_readme,
 )
-from .scaffold.source import (
-    run_init_tk_gui,
+from .scaffold.ci import (  # --- ci ---
+    run_init_github_ci,
+)
+from .scaffold.packaging import (  # --- packaging ---
+    run_init_appimage,
+    run_init_buildozer_spec,
+    run_init_deb,
+    run_init_dmg,
+    run_init_flatpak,
+    run_init_icons,
+    run_init_msix,
+    run_init_pyinstaller_spec,
+)
+from .scaffold.source import (  # run_init_webapp,
+    run_init_buildozer_source_entry,
     run_init_cli,
-    run_init_context,
     run_init_config,
+    run_init_context,
     run_init_core,
     run_init_helpers,
     run_init_init,
+    run_init_kivy,
+    run_init_logging_setup,
     run_init_main,
+    run_init_tk_gui,
     run_init_version,
     run_init_version_num,
-    run_init_logging_setup,
-    #run_init_webapp,
-    run_init_kivy,
-    run_init_buildozer_source_entry,
 )
 
-from .scaffold.ci import (
-    # --- ci ---
-    run_init_github_ci,
-)
-from .scaffold.packaging import (
-    # --- packaging ---
-    run_init_icons,
-    run_init_flatpak,
-    run_init_appimage,
-    run_init_deb,
-    run_init_msix,
-    run_init_dmg,
-    run_init_buildozer_spec,
-    run_init_pyinstaller_spec,
-)
-'''
+"""
 from .signers import (
     sign_dmg,
     sign_msix
 )
-'''
-#console_stderr = Console(stderr=True)
-#console_stdout = Console()
-console_stderr = Console(stderr=True, tee_sys=True) # tee_sys arg is particular to blindwindow and will fail for rich.console.Console()
-console_stdout = Console(stderr=False, tee_sys=True) # tee_sys arg is particular to blindwindow
+"""
+# console_stderr = Console(stderr=True)
+# console_stdout = Console()
+console_stderr = Console(
+    stderr=True, tee_sys=True
+)  # tee_sys arg is particular to blindwindow and will fail for rich.console.Console()
+console_stdout = Console(stderr=False, tee_sys=True)  # tee_sys arg is particular to blindwindow
 
 # Force Rich to always enable colors, even when running from a .pyz bundle
 os.environ["FORCE_COLOR"] = "1"
@@ -106,7 +121,7 @@ os.environ["TERM"] = "xterm-256color"
 
 try:
     # Capture process-level prints & Typer help screens
-    install_stream_wrappers() # defaults to same path as get_spool_path()
+    install_stream_wrappers()  # defaults to same path as get_spool_path()
     logger.debug("[CLI] Installed stream wrappers targeting default spool: %s", get_spool_path())
 except:
     print("blindwindow failed to install stream wrappers.")
@@ -117,22 +132,30 @@ app = typer.Typer(
     name=APP_NAME,
     help=f"{DESCRIPTION_STR} (v{__version__})",
     add_completion=False,
-    invoke_without_command = True,
-    no_args_is_help = (app_mode == AppMode.TYPER_CLI),
-    context_settings={"ignore_unknown_options": True,
-                      "allow_extra_args": True,
-                      "help_option_names": ["-h", "--help"]},
+    invoke_without_command=True,
+    no_args_is_help=(app_mode == AppMode.TYPER_CLI),
+    context_settings={
+        "ignore_unknown_options": True,
+        "allow_extra_args": True,
+        "help_option_names": ["-h", "--help"],
+    },
 )
 
 
 @app.callback(invoke_without_command=True)
 def main(
     ctx: typer.Context,
-    version: bool = typer.Option(False, "--version", "-V", help="Show application version and exit."),
+    version: bool = typer.Option(
+        False, "--version", "-V", help="Show application version and exit."
+    ),
     debug: bool = typer.Option(False, "--debug", "-d", help="Enable debug level logs for app."),
-    all_debug: bool = typer.Option(False, "--all-debug", help="Enable debug logs for app AND dependencies."),
+    all_debug: bool = typer.Option(
+        False, "--all-debug", help="Enable debug logs for app AND dependencies."
+    ),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Enable verbose info level logs."),
-    log_file: Path | None = typer.Option(None, "--log-file", help="Custom path to output log file."), # path just goes unused, just converted to bool
+    log_file: Path | None = typer.Option(
+        None, "--log-file", help="Custom path to output log file."
+    ),  # path just goes unused, just converted to bool
 ):
     if version:
         typer.echo(__version__)
@@ -154,14 +177,16 @@ def main(
     if ctx.invoked_subcommand is None:
         if app_mode == AppMode.TK_GUI:
             from .tk_gui import start_gui
+
             start_gui()
         else:
             typer.echo(ctx.get_help())
             raise typer.Exit()
 
+
 # ----
 
-add_typer_helptree(app = app, console = console_stderr, version = __version__, hidden = False)
+add_typer_helptree(app=app, console=console_stderr, version=__version__, hidden=False)
 
 # --- sub apps ---
 
@@ -181,7 +206,7 @@ build_app = typer.Typer(
 
 app.add_typer(build_app)
 
-'''
+"""
 sign_app = typer.Typer(
     name="sign",
     help="Sign MSIX and DMG (and AppImage?). This requires a pyinstaller onedir process, then the MSIX and DMG build process, and only when those assets are avaible to the current environment in the expected relative paths will the signing work. Alteratively, just put the signing in the YML GitHub Workflow Runner, say in './.github/workflows/reusable-dmg.yml'.",
@@ -189,7 +214,7 @@ sign_app = typer.Typer(
 )
 
 app.add_typer(sign_app)
-'''
+"""
 
 init_app = typer.Typer(
     name="init",
@@ -233,6 +258,7 @@ init_app.add_typer(init_ci_app)
 
 # ---
 
+
 @vendor_app.command(name="wheels")
 def vendor_wheels_cmd(
     dist_dir: Path = DIST_WHEELS_DIR,
@@ -256,11 +282,11 @@ def vendor_site_packages_cmd(
     ),
 ):
     """Build project packages and .dist-info offline, like when preparing for buildozer."""
-    run_vendor_site_packages(
-        vendor_dir=vendor_dir, extra_args=extra_args, reinstall=reinstall
-    )
+    run_vendor_site_packages(vendor_dir=vendor_dir, extra_args=extra_args, reinstall=reinstall)
+
 
 # ---
+
 
 @app.command(
     name="dworshak-config",
@@ -275,6 +301,7 @@ def dworshak_config(ctx: typer.Context):
 
 
 # ---
+
 
 @build_app.command(name="pyinstaller-from-spec")
 def build_pyinstaller_from_spec_command(
@@ -299,7 +326,7 @@ def build_pyinstaller_from_spec_command(
 ) -> None:
     """Build a PyInstaller artifact using a native spec file."""
     pyproject = MaxsonPyProject()
-    
+
     # 1. Resolve spec path
     if spec_path is None:
         spec_path = Path.cwd() / "packaging" / "pyinstaller" / f"{pyproject.import_name}.spec"
@@ -337,7 +364,8 @@ def build_pyinstaller_from_spec_command(
         f"Successfully built spec artifact: {app_filepath}",
         fg=typer.colors.GREEN,
     )
-    
+
+
 # ---
 @build_app.command(name="pyinstaller")
 def build_pyinstaller(
@@ -351,7 +379,7 @@ def build_pyinstaller(
         GuiInterface.TK,
         "--gui-interface",
         "-g",
-        help = "Decide which interface entry point to include in pyinstaller build"
+        help="Decide which interface entry point to include in pyinstaller build",
     ),
     version: str | None = typer.Option(
         None,
@@ -382,18 +410,18 @@ def build_pyinstaller(
 
     # Resolve target version: CLI parameter -> src/<app>/VERSION -> fallback
     target_version = version or pyproject.version
-    
+
     # Read [tool.mbu.pyinstaller] table from pyproject.toml if present
     mbu_config = pyproject.get("tool", "maxson-build-utils", "pyinstaller") or {}
-    
+
     # Resolve parameters: CLI arguments take precedence over pyproject.toml
     final_mode = mode or PyinsMode(mbu_config.get("mode", "onedir"))
     final_windowed = windowed if windowed is not None else mbu_config.get("windowed", None)
-    
+
     # Merge CLI collect flags with TOML configuration sets
     config_data_pkgs = set(mbu_config.get("collect_data_pkgs", []))
     final_collect_data = list(config_data_pkgs.union(collect_data)) or [pyproject.import_name]
-    
+
     config_binary_pkgs = set(mbu_config.get("collect_binary_pkgs", []))
     final_collect_binary = list(config_binary_pkgs.union(collect_binary))
 
@@ -413,23 +441,25 @@ def build_pyinstaller(
 
     typer.secho(f"Successfully built binary to: {app_filepath}", fg=typer.colors.GREEN)
 
+
 @build_app.command(name="shiv")
 def build_pyz(
     version: str = typer.Option(None, "--version", help="Version string"),
     test_gui: bool = typer.Option(
-    False,
-    "--test-gui",
-    help="Test the GUI launch for the generated PYZ.",
-    )
+        False,
+        "--test-gui",
+        help="Test the GUI launch for the generated PYZ.",
+    ),
 ):
     """Assemble and build a Shiv .pyz package."""
-    run_build_pyz(version=version,test_gui=test_gui)
+    run_build_pyz(version=version, test_gui=test_gui)
+
 
 @build_app.command(name="deb")
 def build_deb(
     app_name: str = typer.Option(None, "--app-name", help="Package application name"),
     version: str = typer.Option(None, "--version", help="Version string"),
-    arch: str = typer.Option(None, "--arch", help="Target architecture")
+    arch: str = typer.Option(None, "--arch", help="Target architecture"),
 ):
     """Package a PyInstaller ONEDIR bundle into a standalone Debian .deb file. This must be run after pyinstaller onedir."""
     validate_build_target(TargetBuild.DEB)
@@ -439,32 +469,41 @@ def build_deb(
 
 @build_app.command(name="appimage")
 def build_appimage_command(
-    app_pretty_name: str | None= typer.Option(None, "--pretty-name", help="Pretty desktop app display name"),
+    app_pretty_name: str | None = typer.Option(
+        None, "--pretty-name", help="Pretty desktop app display name"
+    ),
     icon: Path = typer.Option(None, "--icon", help="Path to source icon file, PNG preferred"),
-    pyinstaller_onedir_export_entrypoint_path: Path | None= typer.Option(None, "--exe-path", help="PyInstaller generated app filepath. Defaults to internal state.")        
+    pyinstaller_onedir_export_entrypoint_path: Path | None = typer.Option(
+        None, "--exe-path", help="PyInstaller generated app filepath. Defaults to internal state."
+    ),
 ):
     """Package a PyInstaller ONEDIR bundle into a standalone Linux AppImage. This must be run after pyinstaller onedir."""
     validate_build_target(TargetBuild.APPIMAGE)
     if app_pretty_name is None:
-        proj=MaxsonPyProject()
+        proj = MaxsonPyProject()
         app_pretty_name = proj.pretty_name
-    
+
     build_linux_appimage(
         app_name_pretty=app_pretty_name,
         icon_src=icon,
-        app_filepath = pyinstaller_onedir_export_entrypoint_path
+        app_filepath=pyinstaller_onedir_export_entrypoint_path,
     )
+
 
 @build_app.command(name="dmg")
 def build_macos_dmg_command(
-    app_pretty_name: str | None = typer.Option(None, "--pretty-name", help="Pretty desktop app display name"),
-    pyinstaller_onedir_export_entrypoint_path: Path | None= typer.Option(None, "--exe-path", help="PyInstaller generated app filepath. Defaults to internal state."),
+    app_pretty_name: str | None = typer.Option(
+        None, "--pretty-name", help="Pretty desktop app display name"
+    ),
+    pyinstaller_onedir_export_entrypoint_path: Path | None = typer.Option(
+        None, "--exe-path", help="PyInstaller generated app filepath. Defaults to internal state."
+    ),
     version: str | None = typer.Option(
-            None,
-            "--version",
-            "-v",
-            help="Override target app version string. Defaults to src/<app>/VERSION file.",
-        ),
+        None,
+        "--version",
+        "-v",
+        help="Override target app version string. Defaults to src/<app>/VERSION file.",
+    ),
 ):
     """Package a PyInstaller ONEDIR .app export into a MacOS DMG."""
     validate_build_target(TargetBuild.DMG)
@@ -478,15 +517,18 @@ def build_macos_dmg_command(
         version=version,
     )
 
+
 @build_app.command(name="flatpak")
 def build_flatpak_cmd():
     """Build a standalone Flatpak single-file bundle (.flatpak)."""
     build_flatpak()
 
+
 @build_app.command("msix")
 def build_msix_command():
     """Package a PyInstaller ONEDIR bundle into a Windows MSIX."""
     build_msix()
+
 
 @build_app.command(name="buildozer")
 def build_buildozer_command(
@@ -520,14 +562,15 @@ def build_buildozer_command(
     )
 
     output_dir = build_buildozer(
-            mode=mode,
-            check_vendor=check_vendor,
-            vendor_dir=vendor_dir,
-        )
+        mode=mode,
+        check_vendor=check_vendor,
+        vendor_dir=vendor_dir,
+    )
     typer.secho(
         f"Build completed in: {output_dir}",
         fg=typer.colors.GREEN,
     )
+
 
 @app.command()
 def pyproject(
@@ -545,7 +588,7 @@ def pyproject(
     ),
 ):
     """Extract project values using keys."""
-    #value = get_toml_value(*key, pyproject=path)
+    # value = get_toml_value(*key, pyproject=path)
     pyproject = PyProject(path)
     value = pyproject.get(*key)
     if value is None:
@@ -556,30 +599,46 @@ def pyproject(
         raise typer.Exit(code=1)
     console_stdout.print(format_value(value))
 
+
 # -----------------------------------------------
 
 
-# --- base scaffolding --- 
+# --- base scaffolding ---
+
 
 @init_base_app.command("pyproject")
-def init_pyproject(overwrite: bool = typer.Option(False, "--overwrite", "-o", help="Allow overwriting existing file.")):
+def init_pyproject(
+    overwrite: bool = typer.Option(
+        False, "--overwrite", "-o", help="Allow overwriting existing file."
+    )
+):
     """Generate or overwrite pyproject.toml in our own image."""
     run_init_pyproject(root_dir=Path.cwd(), overwrite=overwrite).print_path(console_stdout)
 
+
 @init_base_app.command("changelog")
-def init_changelog(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")):
+def init_changelog(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")
+):
     """Create docs/CHANGELOG.md."""
     run_init_changelog(overwrite=overwrite).print_path(console_stdout)
 
+
 @init_base_app.command("readme")
-def init_readme(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")):
+def init_readme(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")
+):
     """Create README.md."""
     run_init_readme(overwrite=overwrite).print_path(console_stdout)
 
+
 @init_base_app.command("manifest")
-def init_manifest(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")):
+def init_manifest(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")
+):
     """Create MANIFEST.in."""
     run_init_manifest(overwrite=overwrite).print_path(console_stdout)
+
 
 @init_base_app.command("git")
 def init_git():
@@ -587,130 +646,202 @@ def init_git():
     path = run_init_git()
     console_stdout.print(path)
 
+
 @init_base_app.command("gitignore")
-def init_gitignore(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")):
+def init_gitignore(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")
+):
     """Create .gitignore."""
     run_init_gitignore(overwrite=overwrite).print_path(console_stdout)
 
 
 # --- source code scaffolding ---
 
+
 @init_src_app.command("cli")
-def init_cli(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")):
+def init_cli(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")
+):
     """Create src/<app>/cli.py."""
     run_init_cli(overwrite=overwrite).print_path(console_stdout)
 
+
 @init_src_app.command("core")
-def init_core(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")):
+def init_core(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")
+):
     """Create src/<app>/core.py."""
     run_init_core(overwrite=overwrite).print_path(console_stdout)
 
+
 @init_src_app.command("__init__")
-def init_init(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting an existing file.")):
+def init_init(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting an existing file.")
+):
     """Create src/<app>/__init__.py"""
     run_init_init(root_dir=None, overwrite=overwrite).print_path(console_stdout)
 
+
 @init_src_app.command("__main__")
-def init_main(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting an existing file.")):
+def init_main(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting an existing file.")
+):
     """Create src/<app>/__main__.py"""
     run_init_main(root_dir=None, overwrite=overwrite).print_path(console_stdout)
 
+
 @init_src_app.command("context")
-def init_context(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")):
+def init_context(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")
+):
     """Create src/<app>/context.py."""
     run_init_context(overwrite=overwrite).print_path(console_stdout)
 
+
 @init_src_app.command("version")
-def init_version(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")):
+def init_version(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")
+):
     """Create src/<app>/_version.py and src/<app>/VERSION."""
     run_init_version(overwrite=overwrite).print_path(console_stdout)
     run_init_version_num(overwrite=overwrite).print_path(console_stdout)
 
+
 @init_src_app.command("config")
-def init_config(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")):
+def init_config(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")
+):
     """Create src/<app>/config.py."""
     run_init_config(overwrite=overwrite).print_path(console_stdout)
 
+
 @init_src_app.command("helpers")
-def init_helpers(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")):
+def init_helpers(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")
+):
     """Create src/<app>/helpers.py."""
     run_init_helpers(overwrite=overwrite).print_path(console_stdout)
 
+
 @init_src_app.command("logging_setup")
-def init_logging_setup(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")):
+def init_logging_setup(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")
+):
     """Create src/<app>/logging_setup.py."""
     run_init_logging_setup(overwrite=overwrite).print_path(console_stdout)
 
+
 @init_src_app.command("kivy-gui")
-def init_kivy_gui(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")):
+def init_kivy_gui(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")
+):
     """Create files in src/<app>/kivy/ dir, including app.py."""
     print_write_results(run_init_kivy(overwrite=overwrite), console_stdout)
 
+
 @init_src_app.command("tk-gui")
-def init_tk_gui(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")):
+def init_tk_gui(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing file.")
+):
     """Create file at src/<app>/tk_gui.py"""
     run_init_tk_gui(overwrite=overwrite).print_path(console_stdout)
 
+
 @init_src_app.command("buildozer")
-def init_buildozer_entry(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")):
+def init_buildozer_entry(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")
+):
     """Create src/SOURCE_NAME/__buildozer_entry__.py. and main.py shim"""
     print_write_results(run_init_buildozer_source_entry(overwrite=overwrite), console_stdout)
 
+
 # --- packaging scaffolding ---
 
+
 @init_pack_app.command("icons")
-def init_icons(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")):
+def init_icons(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")
+):
     """Copy the stock Maxson icons into the project's data/icons directory."""
     print_write_results(run_init_icons(overwrite=overwrite), console_stdout)
 
+
 @init_pack_app.command("flatpak")
-def init_pack_flatpak(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")):
+def init_pack_flatpak(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")
+):
     """Scaffold packaging/flatpak/ metadata and manifests."""
     print_write_results(run_init_flatpak(overwrite=overwrite), console_stdout)
 
+
 @init_pack_app.command("buildozer")
-def init_pack_buildozer(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")):
+def init_pack_buildozer(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")
+):
     """Scaffold packaging/buildozer/ spec file."""
     print_write_results(run_init_buildozer_spec(overwrite=overwrite), console_stdout)
 
+
 @init_pack_app.command("pyinstaller")
-def init_pack_pyinstaller(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")):
+def init_pack_pyinstaller(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")
+):
     """Scaffold packaging/pyinstaller/ spec file(s)."""
     print_write_results(run_init_pyinstaller_spec(overwrite=overwrite), console_stdout)
 
+
 @init_pack_app.command("msix")
-def init_pack_msix(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")):
+def init_pack_msix(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")
+):
     """Scaffold packaging/msix/msix.py metadata and manifests."""
     print_write_results(run_init_msix(overwrite=overwrite), console_stdout)
 
+
 @init_pack_app.command("deb")
-def init_pack_deb(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")):
+def init_pack_deb(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")
+):
     """Scaffold packaging/deb/deb.py metadata and manifests."""
     print_write_results(run_init_deb(overwrite=overwrite), console_stdout)
 
+
 @init_pack_app.command("dmg")
-def init_pack_dmg(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")):
+def init_pack_dmg(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")
+):
     """Scaffold packaging/macos/dmg.py metadata and manifests."""
     print_write_results(run_init_dmg(overwrite=overwrite), console_stdout)
 
+
 @init_pack_app.command("appimage")
-def init_pack_appimage(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")):
+def init_pack_appimage(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")
+):
     """Scaffold packaging/appimage/ metadata and manifests."""
     print_write_results(run_init_appimage(overwrite=overwrite), console_stdout)
 
 
 # --- CI scaffolding ---
 
+
 @init_ci_app.command("github")
-def init_github_ci(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")):
+def init_github_ci(
+    overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files.")
+):
     """Scaffold github workers"""
     print_write_results(run_init_github_ci(overwrite=overwrite), console_stdout)
 
 
 # --- Aggregation Group Handlers (No wrappers called directly) ---
 
+
 @init_base_app.command("all")
-def init_base_all(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files across base modules.")):
+def init_base_all(
+    overwrite: bool = typer.Option(
+        False, "--overwrite", help="Allow overwriting existing files across base modules."
+    )
+):
     """Create all base scaffolding."""
     run_init_pyproject(root_dir=Path.cwd(), overwrite=overwrite).print_path(console_stdout)
     run_init_git()
@@ -719,8 +850,13 @@ def init_base_all(overwrite: bool = typer.Option(False, "--overwrite", help="All
     run_init_changelog(overwrite=overwrite).print_path(console_stdout)
     run_init_manifest(overwrite=overwrite).print_path(console_stdout)
 
+
 @init_src_app.command("all")
-def init_source_all(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files across source modules.")):
+def init_source_all(
+    overwrite: bool = typer.Option(
+        False, "--overwrite", help="Allow overwriting existing files across source modules."
+    )
+):
     """Create all source code scaffolding."""
     run_init_main(root_dir=None, overwrite=overwrite).print_path(console_stdout)
     run_init_init(root_dir=None, overwrite=overwrite).print_path(console_stdout)
@@ -728,7 +864,7 @@ def init_source_all(overwrite: bool = typer.Option(False, "--overwrite", help="A
     run_init_config(overwrite=overwrite).print_path(console_stdout)
     run_init_logging_setup(overwrite=overwrite).print_path(console_stdout)
     run_init_helpers(overwrite=overwrite).print_path(console_stdout)
-    run_init_version(overwrite=overwrite).print_path(console_stdout) 
+    run_init_version(overwrite=overwrite).print_path(console_stdout)
     run_init_version_num(overwrite=overwrite).print_path(console_stdout)
     run_init_cli(overwrite=overwrite).print_path(console_stdout)
     run_init_tk_gui(overwrite=overwrite).print_path(console_stdout)
@@ -736,8 +872,13 @@ def init_source_all(overwrite: bool = typer.Option(False, "--overwrite", help="A
     print_write_results(run_init_buildozer_source_entry(overwrite=overwrite), console_stdout)
     run_init_core(overwrite=overwrite).print_path(console_stdout)
 
+
 @init_pack_app.command("all")
-def init_pack_all(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files across packaging assets.")):
+def init_pack_all(
+    overwrite: bool = typer.Option(
+        False, "--overwrite", help="Allow overwriting existing files across packaging assets."
+    )
+):
     """Create all packaging scaffolding."""
     print_write_results(run_init_deb(overwrite=overwrite), console_stdout)
     print_write_results(run_init_dmg(overwrite=overwrite), console_stdout)
@@ -748,13 +889,23 @@ def init_pack_all(overwrite: bool = typer.Option(False, "--overwrite", help="All
     print_write_results(run_init_pyinstaller_spec(overwrite=overwrite), console_stdout)
     print_write_results(run_init_icons(overwrite=overwrite), console_stdout)
 
+
 @init_ci_app.command("all")
-def init_ci_all(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files across CI workflows.")):
+def init_ci_all(
+    overwrite: bool = typer.Option(
+        False, "--overwrite", help="Allow overwriting existing files across CI workflows."
+    )
+):
     """Create all ci scaffolding."""
     print_write_results(run_init_github_ci(overwrite=overwrite), console_stdout)
 
+
 @init_app.command("all")
-def init_all(overwrite: bool = typer.Option(False, "--overwrite", help="Allow overwriting existing files across all modules.")):
+def init_all(
+    overwrite: bool = typer.Option(
+        False, "--overwrite", help="Allow overwriting existing files across all modules."
+    )
+):
     """Run all project scaffolding steps."""
     init_base_all(overwrite=overwrite)
     init_source_all(overwrite=overwrite)
@@ -764,13 +915,17 @@ def init_all(overwrite: bool = typer.Option(False, "--overwrite", help="Allow ov
 
 # -----
 
+
 @app.command(name="gui")
 def gui_command(
-    auto_close: int = typer.Option(0,
-   "--auto-close", "-c",
-   help = "Delay in milliseconds after which the GUI window will close (for automated testing). Use 0 to disable auto-closing.",
-   min=0)
-    )->None:
+    auto_close: int = typer.Option(
+        0,
+        "--auto-close",
+        "-c",
+        help="Delay in milliseconds after which the GUI window will close (for automated testing). Use 0 to disable auto-closing.",
+        min=0,
+    )
+) -> None:
     """
     Launch tkinter-based GUI.
     """
@@ -780,7 +935,9 @@ def gui_command(
     def _gui_failure_msg():
         console_stderr.print("[bold red]GUI failed to launch[/bold red]")
         console_stderr.print("Use CLI instead.")
-        console_stderr.print(f"pyhabitat.tkinter_is_available() = {pyhabitat.tkinter_is_available()}")
+        console_stderr.print(
+            f"pyhabitat.tkinter_is_available() = {pyhabitat.tkinter_is_available()}"
+        )
         console_stderr.print(f"pyhabitat.on_termux() = {pyhabitat.on_termux()}")
 
     if isinstance(auto_close, OptionInfo):
@@ -798,17 +955,20 @@ def gui_command(
         return
 
     from .tk_gui import start_gui
-    start_gui(time_auto_close = assured_auto_close_value)
+
+    start_gui(time_auto_close=assured_auto_close_value)
+
 
 @app.command(name="serve")
 def serve_webapp_command(
-   #auto_close: int = typer.Option(0,
-   #"--auto-close", "-c",
-   #help = "Delay in milliseconds after which the GUI window will close (for automated testing). Use 0 to disable auto-closing.",
-   #min=0)
-   )->None:
-   """Serve webapp on this system."""
-   console_stdout.print("None")
+    # auto_close: int = typer.Option(0,
+    # "--auto-close", "-c",
+    # help = "Delay in milliseconds after which the GUI window will close (for automated testing). Use 0 to disable auto-closing.",
+    # min=0)
+) -> None:
+    """Serve webapp on this system."""
+    console_stdout.print("None")
+
 
 '''
 @sign_app.command(name="msix")

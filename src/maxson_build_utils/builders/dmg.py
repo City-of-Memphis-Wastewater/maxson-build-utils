@@ -20,9 +20,7 @@ def build_dmg(
         raise ValueError(f"Expected a .app bundle, got: {app_path}")
 
     if shutil.which("create-dmg") is None:
-        raise RuntimeError(
-            "create-dmg is not installed. Install via: brew install create-dmg"
-        )
+        raise RuntimeError("create-dmg is not installed. Install via: brew install create-dmg")
 
     settings_path = packaging_dir / "settings.json"
 
@@ -39,15 +37,24 @@ def build_dmg(
 
         cmd = [
             "create-dmg",
-            "--volname", f"{app_name_pretty} {version}",
-            "--window-size", "500", "300",
-            "--icon-size", "100",
-            "--icon", staged_app.name, "150", "180",
-            "--app-drop-link", "450", "180",
+            "--volname",
+            f"{app_name_pretty} {version}",
+            "--window-size",
+            "500",
+            "300",
+            "--icon-size",
+            "100",
+            "--icon",
+            staged_app.name,
+            "150",
+            "180",
+            "--app-drop-link",
+            "450",
+            "180",
             str(dmg_path.resolve()),
             str(tmp_path),
         ]
-        
+
         subprocess.run(cmd, check=True)
 
     return dmg_path

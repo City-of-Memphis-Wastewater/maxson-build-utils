@@ -1,31 +1,37 @@
 # src/maxson_build_utils/helpers.py
 from __future__ import annotations
-from enum import Enum
-from pathlib import Path
-from dataclasses import dataclass
-import sys
-import pyhabitat
 
 import logging
+import sys
+from dataclasses import dataclass
+from enum import Enum
+from pathlib import Path
+
+import pyhabitat
 
 logger = logging.getLogger(__name__)
+
 
 class PyinsMode(str, Enum):
     ONEDIR = "onedir"
     ONEFILE = "onefile"
+
 
 class IconFileType(str, Enum):
     PNG = "png"
     ICO = "ico"
     SVG = "svg"
 
+
 @dataclass(frozen=True)
 class WriteResult:
     path: Path
     created: bool
     overwritten: bool
+
     def __bool__(self) -> bool:
         return self.created or self.overwritten
+
     def print_path(self, console: Console) -> None:
         if self.created:
             console.print(f"Created {self.path}")
@@ -41,6 +47,7 @@ class WriteResult:
     ) -> None:
         for result in results:
             result.print_path(console)
+
 
 def write_str_to_file(
     path: str | Path,
@@ -71,6 +78,7 @@ def write_str_to_file(
         overwritten=existed,
     )
 
+
 def print_write_results(
     results: list[WriteResult],
     console: Console,
@@ -78,7 +86,8 @@ def print_write_results(
     for result in results:
         result.print_path(console)
 
-def form_dynamic_name(pkg_name: str, version: str, mode: PyinsMode|None = None) -> str:
+
+def form_dynamic_name(pkg_name: str, version: str, mode: PyinsMode | None = None) -> str:
     """Creates a standardized binary name descriptor."""
 
     system = pyhabitat.SystemInfo()
@@ -90,6 +99,7 @@ def form_dynamic_name(pkg_name: str, version: str, mode: PyinsMode|None = None) 
         executable_descriptor += f"-{PyinsMode.ONEFILE.value}"
     return executable_descriptor
 
+
 def resolve_icon_filetype(icon_src: Path) -> IconFileType | None:
     """Resolves and validates the extension of a given icon path."""
     suffix = icon_src.suffix.lower().removeprefix(".")
@@ -98,7 +108,8 @@ def resolve_icon_filetype(icon_src: Path) -> IconFileType | None:
     except ValueError:
         return None
 
-#def get_cli_main_file(project_root: Path, src_folder_name: str) -> Path:
+
+# def get_cli_main_file(project_root: Path, src_folder_name: str) -> Path:
 #    """Locates the entry point module inside the package source folder."""
 #    return project_root / "src" / src_folder_name / "__main__.py"
 

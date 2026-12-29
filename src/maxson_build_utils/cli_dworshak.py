@@ -1,4 +1,4 @@
-# src/maxson_build_utils/cli_dworshak.py 
+# src/maxson_build_utils/cli_dworshak.py
 from __future__ import annotations
 
 import shutil
@@ -84,6 +84,7 @@ def dworshak(ctx: typer.Context):
 
     raise typer.Exit(code=result.returncode)
 '''
+
 
 def dworshak_config(ctx: typer.Context):
     """Run the dworshak-config CLI using MBU's application config. This is carried as a dep."""

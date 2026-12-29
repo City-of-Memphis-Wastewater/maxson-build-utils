@@ -1,10 +1,10 @@
 import subprocess
 from pathlib import Path
-from ..core.know_target import (
-    #DEB_DIST_DIR,
-    #DEB_PACKAGING_DIR,
-    get_pyproject
+
+from ..core.know_target import (  # DEB_DIST_DIR,; DEB_PACKAGING_DIR,
+    get_pyproject,
 )
+
 
 def build_debian_package(app_name: str | None, version: str | None, arch: str | None) -> Path:
     """Assembles /opt, DEBIAN/control, launcher scripts, and executes dpkg-deb."""
@@ -19,7 +19,6 @@ def build_debian_package(app_name: str | None, version: str | None, arch: str | 
 
     if arch is None:
         arch = "all"
-
 
     pkg_dir = Path("packaging/deb/pkg")
     pkg_dir.mkdir(parents=True, exist_ok=True)

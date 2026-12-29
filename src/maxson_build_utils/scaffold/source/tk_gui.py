@@ -1,14 +1,16 @@
 # src/maxson_build_utils/scaffold/source/tk_gui.py
 from __future__ import annotations
-from pathlib import Path
+
 import logging
+from pathlib import Path
+
 logger = logging.getLogger(__name__)
 
-from ...helpers import write_str_to_file, WriteResult
+from ...helpers import WriteResult, write_str_to_file
 from ...pyproject import MaxsonPyProject
 from ...rendering import get_template_context, render_template
 
-GUI_TEMPLATE= '''
+GUI_TEMPLATE = '''
 #!/usr/bin/env python3
 # src/@@import_name@@/tk_gui.py
 
@@ -353,6 +355,7 @@ def start_gui(time_auto_close: int = 0)->None:
 if __name__ == "__main__":
     start_gui()
 '''
+
 
 def run_init_tk_gui(
     root_dir: Path | str | None = None,

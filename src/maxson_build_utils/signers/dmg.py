@@ -3,9 +3,12 @@ import base64
 import os
 import subprocess
 import tempfile
+
 """
 Alternatively, use YML runner recipe, greg.
 """
+
+
 def sign_dmg(dmg_path: str, p12_base64: str, p12_password: str):
     """
     Signs a DMG cross-platform using the `rcodesign` binary.
@@ -30,18 +33,21 @@ def sign_dmg(dmg_path: str, p12_base64: str, p12_password: str):
             # Invoke indygreg's rcodesign tool
             result = subprocess.run(
                 [
-                    "rcodesign", "sign",
-                    "--p12-file", temp_p12.name,
-                    "--p12-password", p12_password,
-                    dmg_path
+                    "rcodesign",
+                    "sign",
+                    "--p12-file",
+                    temp_p12.name,
+                    "--p12-password",
+                    p12_password,
+                    dmg_path,
                 ],
                 capture_output=True,
-                text=True
+                text=True,
             )
 
             if result.returncode != 0:
                 raise RuntimeError(f"rcodesign failed: {result.stderr}")
-                
+
             print(f"Successfully signed DMG at: {dmg_path}")
 
         finally:

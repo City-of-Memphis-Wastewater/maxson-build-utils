@@ -1,6 +1,8 @@
 # src/maxson_build_utils/names.py
 from __future__ import annotations
+
 import re
+
 
 def to_snake_case(value: str) -> str:
     """Convert a string to snake_case."""
@@ -18,6 +20,7 @@ def to_title_case(value: str) -> str:
     """Convert a string to Title Case."""
     words = re.split(r"[-_\s]+", value.strip())
     return " ".join(word.capitalize() for word in words if word)
+
 
 def to_pascal_case(val: str) -> str:
     # Insert space before capital letters to preserve camel/pascal words

@@ -1,11 +1,12 @@
 # src/maxson_build_utils/builders/buildozer.py
 from __future__ import annotations
 
+import subprocess
 from enum import StrEnum
 from pathlib import Path
-import subprocess
 
 from ..vendor import VENDOR_SITE_PACKAGES_DIR
+
 
 class BuildozerMode(StrEnum):
     APK = "apk"
@@ -34,8 +35,7 @@ def build_buildozer(
 
     if not spec_path.exists():
         raise FileNotFoundError(
-            f"Buildozer spec not found: {spec_path}\n"
-            "Run `mbu init packaging buildozer` first."
+            f"Buildozer spec not found: {spec_path}\n" "Run `mbu init packaging buildozer` first."
         )
 
     if not (spec_dir / "buildozer.spec").is_file():
@@ -60,6 +60,7 @@ def build_buildozer(
     )
 
     return spec_dir
+
 
 def validate_vendor_site_packages(vendor_dir: Path) -> None:
     """Verifies that the vendored site-packages directory exists and is not empty."""

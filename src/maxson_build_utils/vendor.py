@@ -1,12 +1,13 @@
 # src/maxson_build_utils/vendor.py
-from contextlib import contextmanager
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from contextlib import contextmanager
+from pathlib import Path
 from typing import Generator
 
 from .core.know_target import get_target_project_root
+
 
 def get_vendor_site_packages_dir(root_dir: Path | str | None = None) -> Path:
     """Returns the target project's vendor/site-packages directory."""
@@ -25,6 +26,7 @@ def get_dist_wheels_dir(root_dir: Path | str | None = None) -> Path:
     target = Path(root_dir) if root_dir else get_target_project_root()
     return target / "dist" / "whl"
 
+
 # Dynamic fallback accessors for backward compatibility
 VENDOR_SITE_PACKAGES_DIR = get_vendor_site_packages_dir()
 VENDOR_WHEELS_DIR = get_vendor_wheels_dir()
@@ -32,12 +34,11 @@ DIST_WHEELS_DIR = get_dist_wheels_dir()
 
 DEFAULT_EXTRA_ARGS = ["--no-binary", ":all:"]
 
+
 @contextmanager
 def export_runtime_requirements() -> Generator[Path, None, None]:
     """Generates a temporary requirements.txt from pyproject.toml and guarantees cleanup."""
-    with tempfile.NamedTemporaryFile(
-        mode="w+", suffix="-requirements.tmp", delete=False
-    ) as tmp:
+    with tempfile.NamedTemporaryFile(mode="w+", suffix="-requirements.tmp", delete=False) as tmp:
         tmp_path = Path(tmp.name)
 
     try:

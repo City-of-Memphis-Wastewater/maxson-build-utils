@@ -1,5 +1,6 @@
 # src/maxson_build_utils/__buildozer_entry__.py
 """Buildozer / Android runtime orchestration entry point."""
+
 from __future__ import annotations
 
 import os
@@ -7,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .vendor import VENDOR_SITE_PACKAGES_DIR
+
 
 def bootstrap_environment() -> None:
     """Configure paths and environment variables before Kivy initializes."""

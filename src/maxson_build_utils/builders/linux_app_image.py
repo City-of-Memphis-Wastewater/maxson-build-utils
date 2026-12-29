@@ -7,17 +7,19 @@ from __future__ import annotations
 
 import logging
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
+
 import pyhabitat
 
-from ..helpers import PyinsMode, IconFileType, resolve_icon_filetype, resolve_icon_path
+from ..helpers import IconFileType, PyinsMode, resolve_icon_filetype, resolve_icon_path
 from ..state import get_pyinstaller_onedir_export_entrypoint_path
 
 logger = logging.getLogger(__name__)
+
 
 def check_cmd(cmd_str: str) -> None:
     if shutil.which(cmd_str) is None:
@@ -26,11 +28,12 @@ def check_cmd(cmd_str: str) -> None:
             "Install it locally or use the GitHub appimage workflow "
             "to build the .appimage file."
         )
-        
+
+
 def build_linux_appimage(
-    app_name_pretty: str, # for metadata
-    icon_src: Path | None=None,
-    app_filepath: Path | str | None = None, # pyinstaller produced executable filename
+    app_name_pretty: str,  # for metadata
+    icon_src: Path | None = None,
+    app_filepath: Path | str | None = None,  # pyinstaller produced executable filename
 ) -> Path:
     """Packages a PyInstaller ONEDIR bundle into a standalone Linux AppImage. This assume it has already been build and that strings were written to the dworshak config file as state."""
 
@@ -50,7 +53,7 @@ def build_linux_appimage(
         app_filepath = get_pyinstaller_onedir_export_entrypoint_path()
     else:
         app_filepath = Path(app_filepath).expanduser().resolve()
-    
+
     logger.debug(f"{app_filepath=}")
     app_dir_path = app_filepath.parent
     if not app_dir_path.exists():
@@ -63,7 +66,6 @@ def build_linux_appimage(
     logger.info("Executing build_linux_appimage()")
     logger.info("Source AppDir components from: %s", app_dir_path)
 
-    
     appimage_dir = Path("dist/appimage")
     appimage_dir.mkdir(parents=True, exist_ok=True)
     appimage_output_path = appimage_dir / f"{executable_descriptor}.AppImage"
@@ -76,7 +78,9 @@ def build_linux_appimage(
         # 1. Populate the usr/bin directory with the PyInstaller bundle
         usr_bin = staged_appdir / "usr" / "bin"
         usr_bin.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(app_dir_path, usr_bin / executable_descriptor) # assumed to exist, this had better use the same filename from the pyinstaller bundle
+        shutil.copytree(
+            app_dir_path, usr_bin / executable_descriptor
+        )  # assumed to exist, this had better use the same filename from the pyinstaller bundle
 
         # 2. Create the AppRun entrypoint script
         apprun_path = staged_appdir / "AppRun"
@@ -154,6 +158,7 @@ def post_process_linux_build(
         )
 
     return None
+
 
 # example use case of post_process:
 """

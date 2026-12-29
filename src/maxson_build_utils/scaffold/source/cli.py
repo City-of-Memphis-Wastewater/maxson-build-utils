@@ -8,7 +8,6 @@ from ...helpers import WriteResult, write_str_to_file
 from ...pyproject import MaxsonPyProject
 from ...rendering import get_template_context, render_template
 
-
 CLI_TEMPLATE = '''\
 #!/usr/bin/env python3
 # src/@@import_name@@/cli.py
@@ -186,5 +185,3 @@ def run_init_cli(
         text=text,
         overwrite=overwrite,
     )
-
-

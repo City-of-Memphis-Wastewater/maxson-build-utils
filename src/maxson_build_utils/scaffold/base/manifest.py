@@ -1,4 +1,3 @@
-
 # src/maxson_build_utils/scaffold/base/manifest.py
 
 from __future__ import annotations
@@ -9,10 +8,11 @@ from ...helpers import WriteResult, write_str_to_file
 from ...pyproject import MaxsonPyProject
 from ...rendering import get_template_context, render_template
 
-TEMPLATE = '''\
+TEMPLATE = """\
 include src/@@import_name@@/data/*
 #recursive-include src/@@import_name@@/data/icons *
-'''
+"""
+
 
 def run_init_manifest(
     root_dir: Path | str | None = None,
@@ -34,5 +34,3 @@ def run_init_manifest(
         text=text,
         overwrite=overwrite,
     )
-
-

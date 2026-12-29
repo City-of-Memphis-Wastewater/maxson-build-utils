@@ -9,8 +9,7 @@ from ...helpers import WriteResult, write_str_to_file
 from ...names import to_title_case
 from ...pyproject import MaxsonPyProject
 
-PLIST_TEMPLATE = Template(
-    """\
+PLIST_TEMPLATE = Template("""\
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -33,8 +32,7 @@ PLIST_TEMPLATE = Template(
     <true/>
 </dict>
 </plist>
-"""
-)
+""")
 
 
 def render_info_plist(
@@ -84,10 +82,7 @@ def run_init_dmg(
 
     app_name = pyproject.import_name or "app"
     display_name = pyproject.pretty_name or to_title_case(app_name)
-    bundle_identifier = (
-        dmg_cfg.get("bundle_identifier")
-        or f"com.local.{app_name}"
-    )
+    bundle_identifier = dmg_cfg.get("bundle_identifier") or f"com.local.{app_name}"
     executable_name = app_name
     version = pyproject.version
 

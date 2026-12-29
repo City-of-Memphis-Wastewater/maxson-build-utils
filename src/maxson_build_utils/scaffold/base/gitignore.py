@@ -7,8 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ...helpers import write_str_to_file,WriteResult
-
+from ...helpers import WriteResult, write_str_to_file
 
 GITIGNORE = """\
 # Python-generated files
@@ -38,7 +37,7 @@ def run_init_gitignore(
     root = Path(root_dir or ".").resolve()
 
     path = write_str_to_file(
-        path = root / ".gitignore",
+        path=root / ".gitignore",
         text=GITIGNORE,
         overwrite=overwrite,
     )

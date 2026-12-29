@@ -5,9 +5,10 @@ import logging
 import sys
 import traceback
 from pathlib import Path
-#from blindwindow.core.console import Console
 
 from .context import IMPORT_NAME, LOG_FILE_PATH
+
+# from blindwindow.core.console import Console
 
 
 def get_logger(name: str | None = None) -> logging.Logger:
@@ -84,6 +85,7 @@ def configure_logging_for_library(debug: bool = False, verbose: bool = False) ->
 
     return logger
 
+
 def configure_logging_all_debug() -> None:
     """Forces DEBUG logging across the current package AND all dependencies."""
     # 1. Fetch the global root logger
@@ -97,11 +99,9 @@ def configure_logging_all_debug() -> None:
     # 3. Create a console handler that prints logger names (%(name)s) to trace sources
     console_handler = logging.StreamHandler(sys.stderr)
     console_handler.setLevel(logging.DEBUG)
-    
+
     # Detailed format showing timestamp, level, logger source, and message
-    formatter = logging.Formatter(
-        "%(asctime)s - %(levelname)-7s - [%(name)s] %(message)s"
-    )
+    formatter = logging.Formatter("%(asctime)s - %(levelname)-7s - [%(name)s] %(message)s")
     console_handler.setFormatter(formatter)
 
     # 4. Attach handler to root logger
@@ -113,8 +113,9 @@ def log_traceback(logger_instance: logging.Logger) -> None:
     if logger_instance.isEnabledFor(logging.DEBUG):
         traceback.print_exc(file=sys.stderr)
 
+
 # ---
-'''
+"""
 # src/maxson_build_utils/logging_setup.py
 from __future__ import annotations
 
@@ -156,4 +157,4 @@ def configure_logging_for_library(
 # Expose un-wrapped core helpers directly
 configure_logging_all_debug = mx_log.configure_logging_all_debug
 log_traceback = mx_log.log_traceback
-'''
+"""

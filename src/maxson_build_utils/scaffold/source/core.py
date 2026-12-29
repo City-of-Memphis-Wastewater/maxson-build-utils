@@ -5,17 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 from string import Template
 
-from ...helpers import write_str_to_file, WriteResult
+from ...helpers import WriteResult, write_str_to_file
 from ...pyproject import MaxsonPyProject
 
-
-CORE_TEMPLATE = Template(
-    """\
+CORE_TEMPLATE = Template("""\
 # src/$import_name/core.py
 
 from __future__ import annotations
-"""
-)
+""")
 
 
 def render_core_py(import_name: str) -> str:

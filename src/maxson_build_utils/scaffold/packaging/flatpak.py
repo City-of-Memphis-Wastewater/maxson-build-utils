@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ...helpers import write_str_to_file, WriteResult
+from ...helpers import WriteResult, write_str_to_file
 from ...names import to_kebab_case
 from ...pyproject import MaxsonPyProject
 
@@ -89,7 +89,10 @@ def resolve_flatpak_metadata(path: Path | str | None = None) -> dict[str, str]:
 
     if not app_id:
         domain = pyproject.get("tool", "maxson-build-utils", "flatpak", "domain") or "io.github"
-        org = pyproject.get("tool", "maxson-build-utils", "flatpak", "org") or "city_of_memphis_wastewater"
+        org = (
+            pyproject.get("tool", "maxson-build-utils", "flatpak", "org")
+            or "city_of_memphis_wastewater"
+        )
         org_clean = org.replace("-", "_").replace(" ", "_").lower()
         app_id = f"{domain}.{org_clean}.{app_name_kebab}"
 
@@ -129,7 +132,7 @@ def run_init_flatpak(
             write_str_to_file(
                 path=path,
                 text=template.format(**meta),
-                overwrite = overwrite,
+                overwrite=overwrite,
             )
         )
 

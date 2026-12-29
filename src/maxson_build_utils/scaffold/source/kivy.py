@@ -33,6 +33,7 @@ def launch_kivy_app() -> None:
     app.run()
 """
 
+
 def _to_pascal_case(name: str) -> str:
     cleaned = name.replace("-", "_")
     return "".join(word.capitalize() for word in cleaned.split("_") if word)
@@ -61,7 +62,7 @@ def run_init_kivy(
         write_str_to_file(
             path=kivy_dir / "__init__.py",
             text="",
-            overwrite = overwrite,
+            overwrite=overwrite,
         )
     )
 

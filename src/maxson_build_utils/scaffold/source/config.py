@@ -4,10 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ...helpers import write_str_to_file, WriteResult
+from ...helpers import WriteResult, write_str_to_file
 from ...pyproject import MaxsonPyProject
 from ...rendering import render_template
-
 
 CONFIG_TEMPLATE = """\
 # src/@@import_name@@/config.py

@@ -5,6 +5,7 @@ import logging
 import shutil
 import subprocess
 from pathlib import Path
+
 import pyhabitat
 from pyhabitat import probe_app_mode_mgu
 
@@ -22,6 +23,7 @@ The ideal flatpak process involves the github runner in this repo, reusable-flat
 Do you actually want local flatpak builds? The tooling installation is heavy.
 The recommended Github runner YML uses the ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08 image, not the flatpat-builder CLI tool used in this file.
 """
+
 
 def find_flatpak_manifest() -> Path:
     """Locate the flatpak manifest file under packaging/flatpak/."""
@@ -47,6 +49,7 @@ def check_cmd(cmd_str: str) -> None:
             "to build the .flatpak bundle."
         )
 
+
 def get_flatpak_cache_dirs(app_name: str) -> tuple[Path, Path, Path]:
     """Return user-scoped cache directories for flatpak state, build, and local repo.
 
@@ -57,6 +60,7 @@ def get_flatpak_cache_dirs(app_name: str) -> tuple[Path, Path, Path]:
     repo_dir = base_cache / "repo"
 
     return build_dir, repo_dir
+
 
 def build_flatpak(
     manifest_path: Path | None = None,
@@ -93,12 +97,12 @@ def build_flatpak(
 
     # 3. Build fresh wheel artifact in dist/ prior to running flatpak-builder
     logger.info("Building wheel artifact for Flatpak packaging...")
-    subprocess.run(["uv", "build", "--wheel","--out-dir","dist/whl/"], check=True)
+    subprocess.run(["uv", "build", "--wheel", "--out-dir", "dist/whl/"], check=True)
 
     # 4. Infer metadata matching reusable-flatpak.yml logic
     app_id = manifest_path.stem
     app_name = app_id.rsplit(".", 1)[-1]
-    
+
     project = get_pyproject()
     version = project.version
 
@@ -106,8 +110,8 @@ def build_flatpak(
     bundle_name = f"{app_name}-{version}-x86_64.flatpak"
     bundle_path = output_dir / bundle_name
 
-    #build_dir = Path(".flatpak-builder/build")
-    #repo_dir = Path(".flatpak-builder/repo")
+    # build_dir = Path(".flatpak-builder/build")
+    # repo_dir = Path(".flatpak-builder/repo")
 
     # 4. Resolve isolated state/build/repo directories outside project root
     build_dir, repo_dir = get_flatpak_cache_dirs(app_name)
@@ -122,7 +126,8 @@ def build_flatpak(
         [
             "flatpak-builder",
             "--force-clean",
-            "--repo", str(repo_dir),
+            "--repo",
+            str(repo_dir),
             str(build_dir),
             str(manifest_path),
         ],

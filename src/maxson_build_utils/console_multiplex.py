@@ -5,17 +5,19 @@
 # Basically if you forget to add an extra your stuff will still work
 
 from __future__ import annotations
+
+import sys
 from enum import Enum
 from pathlib import Path
-import sys
+
 import pyhabitat
 
 CONSOLE = get_console_multiplexed(force=None, avoid=None, order=None)
 
 def _console_multiplex_check(
     force: ConsoleMultiplex | None = None, # single
-    avoid: set[ConsoleMultiplex] None = None, # set
-    order: list[ConsoleMultiplex] None = None, # ordered list
+    avoid: set[ConsoleMultiplex] | None = None, # set
+    order: list[ConsoleMultiplex] | None = None, # ordered list
 ):
     try:
         from blindwindow.core import Console

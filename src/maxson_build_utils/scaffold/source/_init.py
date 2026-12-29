@@ -6,15 +6,14 @@ from pathlib import Path
 from string import Template
 from typing import Sequence
 
-from ...helpers import write_str_to_file, WriteResult
+from ...helpers import WriteResult, write_str_to_file
 from ...pyproject import MaxsonPyProject
 
 # ---------------------------------------------------------------------------
 # Template Definition
 # ---------------------------------------------------------------------------
 
-INIT_TEMPLATE = Template(
-    '''\
+INIT_TEMPLATE = Template('''\
 #!/usr/bin/env python3
 # src/$import_name/__init__.py
 from __future__ import annotations
@@ -95,13 +94,13 @@ def __dir__():
             "__spec__",
         ]
     )
-'''
-)
+''')
 
 
 # ---------------------------------------------------------------------------
 # Formatting Helpers
 # ---------------------------------------------------------------------------
+
 
 def _format_all_items(exports: Sequence[str]) -> str:
     """Format custom exported identifiers for __all__ list."""
@@ -112,7 +111,7 @@ def _format_all_items(exports: Sequence[str]) -> str:
 
 def _format_getattr_cases(exports: dict[str, str]) -> str:
     """Generate if statements for dynamic __getattr__ imports.
-    
+
     exports format: {"export_symbol": "submodule_name"}
     Example: {"copy_then_launch": "core"}
     """
@@ -138,6 +137,7 @@ def derive_env_prefix(import_name: str) -> str:
 # ---------------------------------------------------------------------------
 # Rendering & Entry Points
 # ---------------------------------------------------------------------------
+
 
 def render_init_py(
     import_name: str,
@@ -173,4 +173,3 @@ def run_init_init(
     )
 
     return write_str_to_file(target_path, text=text, overwrite=overwrite)
-

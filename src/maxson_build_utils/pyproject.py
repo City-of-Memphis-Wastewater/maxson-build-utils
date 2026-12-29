@@ -1,21 +1,23 @@
 # src/maxson_build_utils/pyproject.py
 from __future__ import annotations
 
-from pathlib import Path
-from typing import Any,List
 import json
 import logging
+from pathlib import Path
+from typing import Any, List
+
 logger = logging.getLogger(__name__)
 
-from .names import to_snake_case, to_kebab_case, to_title_case
-from .entry import get_cli_entry_point
 from .config import get_persistence_mngr
+from .entry import get_cli_entry_point
+from .names import to_kebab_case, to_snake_case, to_title_case
 from .state import set_description_to_disk
 
 try:
     import tomllib  # Python 3.11+
 except ImportError:
     import tomli as tomllib  # Python 3.10 and earlier
+
 
 class PyProject:
     """
@@ -24,6 +26,7 @@ class PyProject:
     empty list → []
     empty dict → {}
     """
+
     def __init__(self, path: str | Path | None = None):
         if path is None:
             resolved_path = Path.cwd() / "pyproject.toml"
@@ -60,6 +63,7 @@ class PyProject:
             raise KeyError(".".join(keys))
 
         return value
+
     # --- Raw Metadata Properties ---
 
     @property
@@ -96,7 +100,6 @@ class PyProject:
             return None
         return self.package_dir / "VERSION"
 
-
     @property
     def version(self) -> str:
         """Return the PEP 621 project version."""
@@ -109,7 +112,8 @@ class PyProject:
             )
 
         return str(version).strip()
-        
+
+
 class MaxsonPyProject(PyProject):
     """PyProject with Maxson architecture conventions."""
 
@@ -125,7 +129,7 @@ class MaxsonPyProject(PyProject):
                 return version
 
         return super().version
-        
+
     # --- Resolved Naming Properties ---
 
     @property
@@ -144,7 +148,7 @@ class MaxsonPyProject(PyProject):
             return project_description
         else:
             return ""
-    
+
     @property
     def app_dir(self) -> Path | None:
         configured = self._configured_path("app_dir")
@@ -245,7 +249,7 @@ class MaxsonPyProject(PyProject):
         if self.path is None:
             return None
 
-        return self.root_dir / "src" 
+        return self.root_dir / "src"
 
     @property
     def package_dir(self) -> Path | None:
@@ -261,7 +265,6 @@ class MaxsonPyProject(PyProject):
             return None
 
         return self.package_dir / "data"
-
 
     @property
     def icons_dir(self) -> Path | None:
@@ -312,9 +315,7 @@ class MaxsonPyProject(PyProject):
             return None
 
         if not isinstance(value, str):
-            raise TypeError(
-                f"Configured path {'.'.join(keys)!r} must be a string"
-            )
+            raise TypeError(f"Configured path {'.'.join(keys)!r} must be a string")
 
         return self.path.parent / value
 
@@ -347,7 +348,10 @@ class MaxsonPyProject(PyProject):
             p = self.root_dir / icns_rel
             return p if p.exists() else None
         return None
+
+
 # ---
+
 
 def format_value(value: Any) -> str:
     if isinstance(value, (dict, list)):

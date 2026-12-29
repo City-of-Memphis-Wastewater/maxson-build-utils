@@ -1,14 +1,14 @@
 # src/maxson_build_utils/scaffold/packaging/buildozer.py
 from __future__ import annotations
 
-from pathlib import Path
 import os
 import shutil
+from pathlib import Path
 
+from ...context import PACKAGE_DIR, PROJECT_ROOT
 from ...helpers import WriteResult, write_str_to_file
 from ...names import to_title_case
 from ...pyproject import MaxsonPyProject
-from ...context import PACKAGE_DIR, PROJECT_ROOT
 
 BUILDOZER_SPEC_TEMPLATE = """\
 # This .spec config file tells Buildozer an app's requirements for being built.
@@ -203,12 +203,15 @@ def resolve_buildozer_metadata(
         or import_name
     )
 
-    base_domain = pyproject.get(
-        "tool",
-        "maxson-build-utils",
-        "buildozer",
-        "package-domain",
-    ) or "com.memphis_wastewater"
+    base_domain = (
+        pyproject.get(
+            "tool",
+            "maxson-build-utils",
+            "buildozer",
+            "package-domain",
+        )
+        or "com.memphis_wastewater"
+    )
 
     package_domain = f"{base_domain}.{package_name}"
 
@@ -228,6 +231,7 @@ def resolve_buildozer_metadata(
         "VERSION": version,
     }
 
+
 def run_init_buildozer_spec(
     root_dir: Path | str | None = None,
     overwrite_main: bool | None = None,
@@ -236,9 +240,7 @@ def run_init_buildozer_spec(
     """Scaffold packaging/buildozer/buildozer.spec."""
     target_dir = Path(root_dir) if root_dir else Path.cwd()
 
-    meta = resolve_buildozer_metadata(
-        target_dir / "pyproject.toml"
-    )
+    meta = resolve_buildozer_metadata(target_dir / "pyproject.toml")
 
     buildozer_dir = target_dir / "packaging" / "buildozer"
     buildozer_dir.mkdir(parents=True, exist_ok=True)
@@ -248,8 +250,7 @@ def run_init_buildozer_spec(
     result = write_str_to_file(
         path=spec_path,
         text=BUILDOZER_SPEC_TEMPLATE.format(**meta),
-        overwrite = overwrite,
+        overwrite=overwrite,
     )
 
     return [result]
-

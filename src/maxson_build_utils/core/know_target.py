@@ -7,6 +7,7 @@ from pathlib import Path
 from ..helpers import PyinsMode
 from ..pyproject import MaxsonPyProject
 
+
 def get_target_project_root(
     root_dir: Path | str | None = None,
 ) -> Path:
@@ -14,8 +15,10 @@ def get_target_project_root(
         return root_dir
     return Path.cwd()
 
+
 def get_dist_dir() -> Path:
     return get_target_project_root() / "dist"
+
 
 # backwards compatibility, technically wrong semantics (hobgoblin of little minds, etc)
 TARGET_PROJECT_ROOT = get_target_project_root()
@@ -50,6 +53,7 @@ def get_description() -> str | None:
 
     return proj.description
 
+
 def get_import_name() -> str | None:
     """Return the target project's import_name, if available."""
 
@@ -59,6 +63,7 @@ def get_import_name() -> str | None:
         return None
 
     return proj.import_name
+
 
 def get_src_dir() -> str | None:
     """Return the target project's source code directory if available, ./src/."""
@@ -70,6 +75,7 @@ def get_src_dir() -> str | None:
 
     return proj.src_dir
 
+
 def get_package_dir() -> Path | None:
     """Return the target project's source code directory if available, ./src/import_name/."""
     proj = get_pyproject()
@@ -78,6 +84,7 @@ def get_package_dir() -> Path | None:
         return None
 
     return proj.src_dir
+
 
 def get_app_name() -> str:
     """Return the target project's package/application name."""

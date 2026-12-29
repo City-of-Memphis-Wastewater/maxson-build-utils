@@ -1,3 +1,4 @@
+from .buildozer import BuildozerMode, build_buildozer
 from .deb import build_debian_package
 from .flatpak import build_flatpak
 from .linux_app_image import build_linux_appimage
@@ -6,7 +7,6 @@ from .msix import build_msix
 from .pyinstaller import run_build_executable
 from .shiv import run_build_pyz
 from .validate import TargetBuild, validate_build_target
-from .buildozer import BuildozerMode, build_buildozer
 
 __all__ = [
     "build_debian_package",
@@ -18,6 +18,6 @@ __all__ = [
     "run_build_pyz",
     "validate_build_target",
     "TargetBuild",
-    "BuildozerMode", 
+    "BuildozerMode",
     "build_buildozer",
 ]

@@ -6,7 +6,6 @@ from pathlib import Path
 
 from .names import to_title_case
 
-
 # Physical location of maxson-build-utils itself.
 PACKAGE_DIR = Path(__file__).resolve().parent
 SRC_DIR = PACKAGE_DIR.parent
@@ -19,6 +18,7 @@ IMPORT_NAME = "maxson_build_utils"
 SRC_FOLDER_NAME = IMPORT_NAME
 SERVICE = APP_NAME
 DESCRIPTION_STR = "A convention-optional build and deployment framework, with an opinionated Maxson project scaffold available as a convenience."
+
 
 def get_app_name() -> str:
     return APP_NAME

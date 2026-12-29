@@ -8,15 +8,18 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
 import pyhabitat
 from maxson_gui_utils.resources import resource_path
 
-
-from ..helpers import form_dynamic_name
 from ..cli_utils import get_cli_commands
+from ..helpers import form_dynamic_name
 from ..pyproject import MaxsonPyProject
 
-def run_command(cmd: list[str], check: bool = True, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+
+def run_command(
+    cmd: list[str], check: bool = True, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     """Run command with logging and error reporting."""
     print(f"\n$ {' '.join(cmd)}")
     final_env = env if env is not None else os.environ.copy()
@@ -46,7 +49,9 @@ def find_latest_wheel(dist_dir: Path, src_folder_name: str, version: str) -> Pat
         reverse=True,
     )
     if not wheels:
-        raise FileNotFoundError(f"No wheel found for {src_folder_name} version {version} in {dist_dir}.")
+        raise FileNotFoundError(
+            f"No wheel found for {src_folder_name} version {version} in {dist_dir}."
+        )
     return wheels[0]
 
 
@@ -56,9 +61,9 @@ def ensure_dependencies_and_shiv() -> None:
         print("\nSkipping dependency check/install inside CI environment.")
         return
 
-    #print("Syncing dev group dependencies via uv...")
-    
-    #run_command(["uv", "sync", "--group", "dev","--group","gui"])
+    # print("Syncing dev group dependencies via uv...")
+
+    # run_command(["uv", "sync", "--group", "dev","--group","gui"])
 
     try:
         run_command(["uv", "run", "shiv", "--version"], check=True)
@@ -67,25 +72,24 @@ def ensure_dependencies_and_shiv() -> None:
         run_command(["uv", "add", "shiv"])
 
 
-def create_windows_bat_launcher(
-    pyz_filename: str, output_dir: Path, has_gui: bool
-) -> None:
-  """Creates a Windows BAT file launcher for GUI execution when running on Windows."""
-  if os.name != "nt" or not has_gui:
-    return
+def create_windows_bat_launcher(pyz_filename: str, output_dir: Path, has_gui: bool) -> None:
+    """Creates a Windows BAT file launcher for GUI execution when running on Windows."""
+    if os.name != "nt" or not has_gui:
+        return
 
-  bat_filename = pyz_filename.replace(".pyz", "-gui.bat")
-  bat_path = output_dir / bat_filename
+    bat_filename = pyz_filename.replace(".pyz", "-gui.bat")
+    bat_path = output_dir / bat_filename
 
-  bat_content = f"""@echo off
+    bat_content = f"""@echo off
 rem Launch {pyz_filename} with the 'gui' command using system Python.
 python "%~dp0{pyz_filename}" gui
 """
-  try:
-    bat_path.write_text(bat_content, encoding="utf-8")
-    print(f"Created Windows BAT launcher: {bat_path.name}")
-  except Exception as e:
-    print(f"WARNING: Failed to create BAT launcher: {e}", file=sys.stderr)
+    try:
+        bat_path.write_text(bat_content, encoding="utf-8")
+        print(f"Created Windows BAT launcher: {bat_path.name}")
+    except Exception as e:
+        print(f"WARNING: Failed to create BAT launcher: {e}", file=sys.stderr)
+
 
 def test_pyz_gui(output_path: Path):
     print(f"Testing GUI mode for {output_path.name}...")
@@ -124,8 +128,9 @@ def run_build_pyz(
 
     # 0. Ensure tkinter theme and icons are carried, using mgu.resource_path()
     def ensure_tkinter_theme():
-        p=resource_path()
+        p = resource_path()
         logger.debug(f"Please ensure that {p} is included properly")
+
     ensure_tkinter_theme
 
     # 1. Sync dependencies
@@ -152,10 +157,15 @@ def run_build_pyz(
         output_path.unlink()
 
     cmd = [
-        "uv", "run", "shiv",
-        "-o", str(output_path),
-        "-p", interpreter,
-        "-e", entry_point,
+        "uv",
+        "run",
+        "shiv",
+        "-o",
+        str(output_path),
+        "-p",
+        interpreter,
+        "-e",
+        entry_point,
         "--compressed",
         "--no-cache",
         str(wheel_path),
@@ -172,7 +182,6 @@ def run_build_pyz(
     except Exception as e:
         print(f"Note: Could not delete temporary wheel: {e}")
 
-
     # ---
     # Inspect commands to conditionally handle GUI launch and testing
     available_commands = get_cli_commands(entry_point)
@@ -188,16 +197,12 @@ def run_build_pyz(
     print("\nTesting generated Shiv artifact...")
     run_command([sys.executable, str(output_path), "--help"], check=True, env=utf8_env)
 
-    if (
-        test_gui
-        and has_gui_command
-        and pyhabitat.tkinter_is_available()
-    ):
+    if test_gui and has_gui_command and pyhabitat.tkinter_is_available():
         test_pyz_gui(output_path)
     elif test_gui and not has_gui_command:
         print("Skipping GUI test: 'gui' subcommand is not registered on this CLI.")
 
-    #create_windows_bat_launcher(pyz_filename, dist_dir)
+    # create_windows_bat_launcher(pyz_filename, dist_dir)
 
     print(f"\nBuild complete! Portable PYZ: {output_path.resolve()}")
     return output_path

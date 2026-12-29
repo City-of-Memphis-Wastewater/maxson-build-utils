@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ...helpers import write_str_to_file, WriteResult
+from ...helpers import WriteResult, write_str_to_file
 from ...names import to_kebab_case
 from ...pyproject import MaxsonPyProject
 
@@ -134,7 +134,10 @@ def resolve_appimage_metadata(path: Path | str | None = None) -> dict[str, str]:
 
     if not app_id:
         domain = pyproject.get("tool", "maxson-build-utils", "appimage", "domain") or "io.github"
-        org = pyproject.get("tool", "maxson-build-utils", "appimage", "org") or "city_of_memphis_wastewater"
+        org = (
+            pyproject.get("tool", "maxson-build-utils", "appimage", "org")
+            or "city_of_memphis_wastewater"
+        )
         org_clean = org.replace("-", "_").replace(" ", "_").lower()
         app_id = f"{domain}.{org_clean}.{app_name_kebab}"
 
@@ -166,11 +169,7 @@ def run_init_appimage(
 
     results: list[WriteResult] = []
     for path, template in files_to_create.items():
-        res = write_str_to_file(
-            path=path, 
-            text=template.format(**meta),
-            overwrite = overwrite
-        )
+        res = write_str_to_file(path=path, text=template.format(**meta), overwrite=overwrite)
         if path.name == "AppRun" and path.exists():
             path.chmod(0o755)
         results.append(res)

@@ -9,16 +9,16 @@ from __future__ import annotations
 
 import logging
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pyhabitat
 
-from ..helpers import form_dynamic_name, PyinsMode
+from ..core.know_target import DIST_DIR, DIST_DIR_ONEDIR, DIST_DIR_ONEFILE, MACOS_APP_DIST_DIR
+from ..helpers import PyinsMode, form_dynamic_name
 from ..state import export_build_env_vars
-from ..core.know_target import MACOS_APP_DIST_DIR, DIST_DIR, DIST_DIR_ONEDIR, DIST_DIR_ONEFILE
 
 logger = logging.getLogger(__name__)
 
@@ -81,6 +81,7 @@ def clean_artifacts(exe_name: str, mode: PyinsMode, file_extension: str) -> None
     if pyhabitat.on_windows() and RC_FILE.exists():
         RC_FILE.unlink()
 
+
 def determine_app_filepath_and_dist_path(
     executable_descriptor: str, mode: PyinsMode, is_windowed_build: bool
 ) -> tuple[str, Path, Path, str]:
@@ -93,7 +94,7 @@ def determine_app_filepath_and_dist_path(
         app_filepath = DIST_DIR_ONEFILE / app_filename
     else:
         if pyhabitat.on_macos():
-            dist_path = MACOS_APP_DIST_DIR 
+            dist_path = MACOS_APP_DIST_DIR
             app_filepath = dist_path / app_filename
         else:
             dist_path = DIST_DIR_ONEDIR
@@ -129,16 +130,20 @@ def construct_pyinstaller_command(
         f'--workpath={BUILD_DIR / "work"}',
         f"--specpath={BUILD_DIR}",
         # Typer/Click/Rich
-        "--hidden-import", "typer.models",
-        "--hidden-import", "typer.main",
-        "--hidden-import", "typer",
-        "--hidden-import", "click",
-        "--hidden-import", "rich",
-
+        "--hidden-import",
+        "typer.models",
+        "--hidden-import",
+        "typer.main",
+        "--hidden-import",
+        "typer",
+        "--hidden-import",
+        "click",
+        "--hidden-import",
+        "rich",
         # Application CLI
-        "--hidden-import", f"{src_folder_name}.cli",
+        "--hidden-import",
+        f"{src_folder_name}.cli",
     ]
-
 
     # Explicit data directory check
     data_dir = PROJECT_ROOT / "src" / src_folder_name / "data"
@@ -180,7 +185,7 @@ def run_pyinstaller(
     executable_descriptor: str,
     main_script_path: Path,
     src_folder_name: str,
-    mode: PyinsMode = PyinsMode.ONEDIR, # it very important that ONEDIR is the default
+    mode: PyinsMode = PyinsMode.ONEDIR,  # it very important that ONEDIR is the default
     is_windowed_build: bool = True,
     icon_ico_path: Path | None = None,
     icon_icns_path: Path | None = None,
@@ -253,7 +258,9 @@ def run_build_executable(
             sys.exit(1)
 
         generate_rc_file(version)
-        executable_descriptor = form_dynamic_name(pkg_name=src_folder_name, version=version, mode=mode)
+        executable_descriptor = form_dynamic_name(
+            pkg_name=src_folder_name, version=version, mode=mode
+        )
         cli_main_file = PROJECT_ROOT / "src" / src_folder_name / "__main__.py"
         app_filepath, app_filename = run_pyinstaller(
             executable_descriptor=executable_descriptor,
@@ -268,9 +275,11 @@ def run_build_executable(
         )
 
         # Export dynamic ONEDIR directory and binary name
-        #if mode == PyinsMode.ONEDIR:
-        export_build_env_vars(app_filepath=app_filepath, executable_descriptor=executable_descriptor)
-        
+        # if mode == PyinsMode.ONEDIR:
+        export_build_env_vars(
+            app_filepath=app_filepath, executable_descriptor=executable_descriptor
+        )
+
         return app_filepath, app_filename
     except SystemExit as e:
         sys.exit(e.code)
@@ -280,6 +289,7 @@ def run_build_executable(
 
 
 # --- A SPEC FIRST NEW DAWN ---
+
 
 def construct_pyinstaller_spec_command(
     spec_path: Path,

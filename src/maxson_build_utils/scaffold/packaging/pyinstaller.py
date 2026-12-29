@@ -116,19 +116,30 @@ def run_init_pyinstaller_spec(
 
     cfg = pyproject.get("tool", "maxson-build-utils", "pyinstaller") or {}
 
-    data_lines = [f"datas += collect_data_files('{pkg}')" for pkg in cfg.get("collect_data_pkgs", [])]
-    bin_lines = [f"binaries += collect_dynamic_libs('{pkg}')" for pkg in cfg.get("collect_binary_pkgs", [])]
-    sub_lines = [f"hiddenimports += collect_submodules('{pkg}')" for pkg in cfg.get("collect_submodules_pkgs", [])]
-    meta_lines = [f"datas += copy_metadata('{pkg}')" for pkg in cfg.get("collect_metadata_pkgs", [])]
+    data_lines = [
+        f"datas += collect_data_files('{pkg}')" for pkg in cfg.get("collect_data_pkgs", [])
+    ]
+    bin_lines = [
+        f"binaries += collect_dynamic_libs('{pkg}')" for pkg in cfg.get("collect_binary_pkgs", [])
+    ]
+    sub_lines = [
+        f"hiddenimports += collect_submodules('{pkg}')"
+        for pkg in cfg.get("collect_submodules_pkgs", [])
+    ]
+    meta_lines = [
+        f"datas += copy_metadata('{pkg}')" for pkg in cfg.get("collect_metadata_pkgs", [])
+    ]
 
     # Build context and inject custom collection strings
     context = get_template_context(pyproject)
-    context.update({
-        "data_collections": "\n".join(data_lines) if data_lines else "# None",
-        "binary_collections": "\n".join(bin_lines) if bin_lines else "# None",
-        "submodule_collections": "\n".join(sub_lines) if sub_lines else "# None",
-        "metadata_collections": "\n".join(meta_lines) if meta_lines else "# None",
-    })
+    context.update(
+        {
+            "data_collections": "\n".join(data_lines) if data_lines else "# None",
+            "binary_collections": "\n".join(bin_lines) if bin_lines else "# None",
+            "submodule_collections": "\n".join(sub_lines) if sub_lines else "# None",
+            "metadata_collections": "\n".join(meta_lines) if meta_lines else "# None",
+        }
+    )
 
     spec_dir = root / "packaging" / "pyinstaller"
     spec_dir.mkdir(parents=True, exist_ok=True)

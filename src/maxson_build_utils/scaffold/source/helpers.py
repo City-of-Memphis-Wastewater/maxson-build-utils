@@ -5,17 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 from string import Template
 
-from ...helpers import write_str_to_file, WriteResult
+from ...helpers import WriteResult, write_str_to_file
 from ...pyproject import MaxsonPyProject
 
-
-HELPERS_TEMPLATE = Template(
-    """\
+HELPERS_TEMPLATE = Template("""\
 # src/$import_name/helpers.py
 
 from __future__ import annotations
-"""
-)
+""")
 
 
 def render_helpers_py(import_name: str) -> str:

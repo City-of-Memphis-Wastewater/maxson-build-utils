@@ -8,14 +8,14 @@ from __future__ import annotations
 
 import logging
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
-from ..helpers import PyinsMode, IconFileType, resolve_icon_filetype, resolve_icon_path
+from ..helpers import IconFileType, PyinsMode, resolve_icon_filetype, resolve_icon_path
 from ..state import get_pyinstaller_onedir_export_entrypoint_path
 
 logger = logging.getLogger(__name__)
@@ -23,12 +23,8 @@ logger = logging.getLogger(__name__)
 
 def find_makeappx() -> Path:
     candidates = [
-        Path(r"C:\Program Files (x86)\Windows Kits\10\bin").glob(
-            r"*\x64\makeappx.exe"
-        ),
-        Path(r"C:\Program Files\Windows Kits\10\bin").glob(
-            r"*\x64\makeappx.exe"
-        ),
+        Path(r"C:\Program Files (x86)\Windows Kits\10\bin").glob(r"*\x64\makeappx.exe"),
+        Path(r"C:\Program Files\Windows Kits\10\bin").glob(r"*\x64\makeappx.exe"),
     ]
 
     matches = sorted(
@@ -37,10 +33,7 @@ def find_makeappx() -> Path:
     )
 
     if not matches:
-        raise RuntimeError(
-            "MakeAppx.exe was not found. "
-            "Install the Windows 10/11 SDK."
-        )
+        raise RuntimeError("MakeAppx.exe was not found. " "Install the Windows 10/11 SDK.")
 
     return matches[0]
 
@@ -68,10 +61,10 @@ def build_msix(
     # Validate manifest and retrieve target executable name
     tree = ET.parse(manifest_path)
     root = tree.getroot()
-    
+
     # Handle XML namespaces commonly present in AppxManifest.xml
-    namespaces = {'ns': root.tag.split('}')[0].strip('{')} if '}' in root.tag else {}
-    ns_prefix = 'ns:' if namespaces else ''
+    namespaces = {"ns": root.tag.split("}")[0].strip("{")} if "}" in root.tag else {}
+    ns_prefix = "ns:" if namespaces else ""
 
     app_node = root.find(f".//{ns_prefix}Application", namespaces)
     if app_node is None or "Executable" not in app_node.attrib:
@@ -94,7 +87,7 @@ def build_msix(
     # Stage files and invoke MakeAppx
     with tempfile.TemporaryDirectory() as temp_dir:
         stage_dir = Path(temp_dir) / "msix_stage"
-        
+
         # 1. Copy OneDir payload
         shutil.copytree(onedir_path, stage_dir)
 
@@ -111,9 +104,12 @@ def build_msix(
             str(makeappx_path),
             "pack",
             "/v",
-            "/h", "SHA256",
-            "/d", str(stage_dir),
-            "/p", str(final_output_path.resolve()),
+            "/h",
+            "SHA256",
+            "/d",
+            str(stage_dir),
+            "/p",
+            str(final_output_path.resolve()),
             "/o",  # Overwrite existing output if present
         ]
 

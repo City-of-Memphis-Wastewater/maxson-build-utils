@@ -1,6 +1,8 @@
 # src/maxson_build_utils/builders/validate.py
 from enum import Enum
-from pyhabitat import AppMode, probe_app_mode_mgu 
+
+from pyhabitat import AppMode, probe_app_mode_mgu
+
 
 class TargetBuild(str, Enum):
     DMG = "dmg"
@@ -8,12 +10,14 @@ class TargetBuild(str, Enum):
     FLATPAK = "flatpak"
     APPIMAGE = "appimage"
     DEB = "deb"
-    BUILDOZER="buildozer"
+    BUILDOZER = "buildozer"
+
 
 DESKTOP_ONLY_TARGETS = {
     TargetBuild.DMG,
     TargetBuild.MSIX,
 }
+
 
 def validate_build_target(target_format: TargetBuild) -> None:
     app_mode = probe_app_mode_mgu()
@@ -22,4 +26,3 @@ def validate_build_target(target_format: TargetBuild) -> None:
             f"Target format '{target_format.value}' requires GUI support. "
             f"Ensure GUI dependencies ('maxson-gui-utils') are present."
         )
-

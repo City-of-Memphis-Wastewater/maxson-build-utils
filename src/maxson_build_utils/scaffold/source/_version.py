@@ -1,13 +1,15 @@
 # src/maxson_build_utils/scaffold/source/version.py
 from __future__ import annotations
-from pathlib import Path
+
 import logging
+from pathlib import Path
+
 logger = logging.getLogger(__name__)
 
-from ...helpers import write_str_to_file, WriteResult
+from ...helpers import WriteResult, write_str_to_file
 from ...pyproject import MaxsonPyProject
 
-RAW_VERSION_FILE_STR='''
+RAW_VERSION_FILE_STR = """
 # src/__IMPORT_NAME__/_version.py
 from pathlib import Path
 from .context import APP_NAME
@@ -30,11 +32,12 @@ def get_version() -> str:
     return "0.0.0-unknown"
 
 __version__ = get_version()
-'''
+"""
 
-RAW_VERSION_NUM_STR='''0.1.0
+RAW_VERSION_NUM_STR = """0.1.0
 
-'''
+"""
+
 
 def run_init_version(
     root_dir: Path | str | None = None,
@@ -42,8 +45,9 @@ def run_init_version(
 ) -> WriteResult:
     pyproject = MaxsonPyProject(root_dir)
 
-    raw_version_str=RAW_VERSION_FILE_STR.replace("__IMPORT_NAME__", pyproject.import_name)
-    return write_str_to_file(pyproject.package_dir / "_version.py", text = raw_version_str)
+    raw_version_str = RAW_VERSION_FILE_STR.replace("__IMPORT_NAME__", pyproject.import_name)
+    return write_str_to_file(pyproject.package_dir / "_version.py", text=raw_version_str)
+
 
 def run_init_version_num(
     root_dir: Path | str | None = None,
@@ -51,5 +55,5 @@ def run_init_version_num(
 ) -> WriteResult:
     pyproject = MaxsonPyProject(root_dir)
 
-    raw_version_num_str=RAW_VERSION_NUM_STR.replace("__IMPORT_NAME__", pyproject.import_name)
-    return write_str_to_file(pyproject.package_dir / "VERSION", text = raw_version_num_str)
+    raw_version_num_str = RAW_VERSION_NUM_STR.replace("__IMPORT_NAME__", pyproject.import_name)
+    return write_str_to_file(pyproject.package_dir / "VERSION", text=raw_version_num_str)

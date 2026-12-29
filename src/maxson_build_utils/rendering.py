@@ -7,7 +7,6 @@ from typing import Any
 
 from .pyproject import MaxsonPyProject
 
-
 _PATTERN = re.compile(r"@@([A-Za-z_][A-Za-z0-9_]*)@@")
 
 
@@ -19,10 +18,7 @@ def get_template_context(
         "app_name": pyproject.app_name,
         "pretty_name": pyproject.pretty_name,
         "import_name": pyproject.import_name,
-        "description": (
-            pyproject.get("project", "description")
-            or pyproject.pretty_name
-        ),
+        "description": (pyproject.get("project", "description") or pyproject.pretty_name),
     }
 
 
@@ -34,15 +30,9 @@ def render_template(
 ) -> str:
     """Render an MBU template from a string or file."""
     if (template_str is None) == (template_path is None):
-        raise ValueError(
-            "Exactly one of template_str or template_path must be provided."
-        )
+        raise ValueError("Exactly one of template_str or template_path must be provided.")
 
-    text = (
-        template_str
-        if template_str is not None
-        else template_path.read_text()
-    )
+    text = template_str if template_str is not None else template_path.read_text()
 
     def replace(match: re.Match[str]) -> str:
         name = match.group(1)
@@ -50,8 +40,6 @@ def render_template(
         try:
             return str(context[name])
         except KeyError:
-            raise KeyError(
-                f"Missing template value: {name!r}"
-            ) from None
+            raise KeyError(f"Missing template value: {name!r}") from None
 
     return _PATTERN.sub(replace, text)

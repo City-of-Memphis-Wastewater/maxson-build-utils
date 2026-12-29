@@ -24,14 +24,17 @@ def __getattr__(name: str):
 
     if name == "write_str_to_file":
         from .helpers import write_str_to_file
+
         return write_str_to_file
 
     if name == "PyProject":
         from .pyproject import PyProject
+
         return PyProject
 
     if name == "MaxsonPyProject":
         from .pyproject import MaxsonPyProject
+
         return MaxsonPyProject
 
     # Dynamic boolean evaluation for the breadcrumb attribute
@@ -42,14 +45,10 @@ def __getattr__(name: str):
     if name == "start_gui":
 
         def _missing_gui():
-            raise RuntimeError(
-                "start_gui requires pyhabitat and a Tkinter-capable environment"
-            )
+            raise RuntimeError("start_gui requires pyhabitat and a Tkinter-capable environment")
 
         _missing_gui.__name__ = "start_gui"
-        _missing_gui.__doc__ = (
-            "GUI support is unavailable in this environment."
-        )
+        _missing_gui.__doc__ = "GUI support is unavailable in this environment."
 
         if _check_easteregg_env():
             try:

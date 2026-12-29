@@ -1,23 +1,26 @@
 # src/maxson_build_utils/scaffold/icons.py
 from __future__ import annotations
-from pathlib import Path
+
 import logging
+from pathlib import Path
+
 logger = logging.getLogger(__name__)
 
-from ...helpers import write_str_to_file, WriteResult
+from ...helpers import WriteResult, write_str_to_file
+from ...icons import bundled_icons, copy_stock_icons
 from ...pyproject import MaxsonPyProject
-from ...icons import copy_stock_icons, bundled_icons
 
 """
 """
+
 
 def run_init_icons(
-    dst:Path|str|None=None,
+    dst: Path | str | None = None,
     root_dir: Path | str | None = None,
     overwrite: bool = False,
-    ) -> list[WriteResult]:
+) -> list[WriteResult]:
     # We need a way to encourage used to add refs to their tools.maxson-build-utils.icons section, but we do not do a magi write
-    
+
     if dst is None:
         pyproject = MaxsonPyProject(root_dir)
         dst = pyproject.icons_dir

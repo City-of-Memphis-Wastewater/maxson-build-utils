@@ -1,16 +1,17 @@
 # src/maxson_build_utils/scaffold/__init__.py
 from __future__ import annotations
 
-# --- packaging ---
-from .icons import run_init_icons
 from .appimage import run_init_appimage
+from .buildozer import run_init_buildozer_spec
 from .deb import run_init_deb
 from .dmg import run_init_dmg
 from .flatpak import run_init_flatpak
+
+# --- packaging ---
+from .icons import run_init_icons
 from .msix import run_init_msix
-from .shiv import run_init_shiv
-from .buildozer import run_init_buildozer_spec
 from .pyinstaller import run_init_pyinstaller_spec
+from .shiv import run_init_shiv
 
 __all__ = [
     # --- packaging ---

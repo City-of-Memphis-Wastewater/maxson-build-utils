@@ -1,24 +1,23 @@
 # src/maxson_build_utils/macos_dmg.py
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
 import pyhabitat
-import logging
 
-logger=logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 
-from ..state import get_pyinstaller_onedir_export_entrypoint_path 
-from ..core.know_target import (
-    DMG_DIST_DIR,
-    get_pyproject
-)
+from ..core.know_target import DMG_DIST_DIR, get_pyproject
 from ..helpers import PyinsMode
+from ..state import get_pyinstaller_onedir_export_entrypoint_path
+
 
 def purge_raw_unix_structure_from_macos_build(executable_descriptor: str, mode: PyinsMode) -> None:
     """Unused as far as i can tell. Removes duplicate CLI directories created by PyInstaller next to .app bundles."""
@@ -37,7 +36,7 @@ def build_macos_dmg(
 ) -> Path:
     """Packages a macOS .app bundle into a .dmg using create-dmg."""
     print("build_macos_dmg()")
-    
+
     if app is None:
         app = get_pyinstaller_onedir_export_entrypoint_path()
 
@@ -84,4 +83,3 @@ def build_macos_dmg(
         subprocess.run(cmd, check=True)
 
     return dmg_path
-

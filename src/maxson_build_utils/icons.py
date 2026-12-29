@@ -1,20 +1,21 @@
 # src/maxson_build_utils/icons.py
 import shutil
-from pathlib import Path
 from importlib.resources import files
+from pathlib import Path
 
+from .helpers import WriteResult
 from .pyproject import MaxsonPyProject
-from .helpers import WriteResult  
+
 
 def bundled_icons():
     return files("maxson_build_utils") / "data" / "icons"
 
+
 def copy_stock_icons_defunct(
-    dst: Path | str | None = None,
-    root_dir: Path | str | None = None
-    ) -> Path:
+    dst: Path | str | None = None, root_dir: Path | str | None = None
+) -> Path:
     if dst is None:
-        pyproject = MaxsonPyProject(root_dir) # force local pyproject.toml
+        pyproject = MaxsonPyProject(root_dir)  # force local pyproject.toml
         dst = pyproject.icons_dir
 
     dst = Path(dst)
@@ -26,13 +27,14 @@ def copy_stock_icons_defunct(
 
     return dst
 
+
 def copy_stock_icons(
     dst: Path | str | None = None,
     root_dir: Path | str | None = None,
-    overwrite: bool = False, # Added overwrite toggle defaulting to False
-) -> list[WriteResult]: # Updated type hint to match the returned results list
+    overwrite: bool = False,  # Added overwrite toggle defaulting to False
+) -> list[WriteResult]:  # Updated type hint to match the returned results list
     if dst is None:
-        pyproject = MaxsonPyProject(root_dir) # force local pyproject.toml
+        pyproject = MaxsonPyProject(root_dir)  # force local pyproject.toml
         dst = pyproject.icons_dir
 
     dst = Path(dst)
@@ -47,14 +49,10 @@ def copy_stock_icons(
 
             # Early exit for the specific file if overwrite is disabled
             if existed and not overwrite:
-                results.append(
-                    WriteResult(path=target_path, created=False, overwritten=False)
-                )
+                results.append(WriteResult(path=target_path, created=False, overwritten=False))
                 continue
 
             shutil.copy2(icon, target_path)
-            results.append(
-                WriteResult(path=target_path, created=not existed, overwritten=existed)
-            )
+            results.append(WriteResult(path=target_path, created=not existed, overwritten=existed))
 
     return results

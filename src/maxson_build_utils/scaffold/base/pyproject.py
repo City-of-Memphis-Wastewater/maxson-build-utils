@@ -8,10 +8,10 @@ from string import Template
 
 from maxson_build_utils.context import APP_NAME
 
-from ...helpers import write_str_to_file, WriteResult
-from ...pyproject import MaxsonPyProject
 from ...config import get_config_mngr
-from ...names import to_pascal_case, get_default_identity_name
+from ...helpers import WriteResult, write_str_to_file
+from ...names import get_default_identity_name, to_pascal_case
+from ...pyproject import MaxsonPyProject
 
 config_mngr = get_config_mngr()
 
@@ -67,8 +67,7 @@ DEFAULT_CLASSIFIERS = [
 # Template
 # ---------------------------------------------------------------------------
 
-PYPROJECT_TEMPLATE = Template(
-    """\
+PYPROJECT_TEMPLATE = Template("""\
 [project]
 name = $name
 dynamic = ["version"]
@@ -164,13 +163,13 @@ collect_binary_pkgs = []
 publisher = $windows_publisher_cn
 publisher_display_name = $windows_publisher_display_name
 identity_name = $windows_publisher_identity_name
-"""
-)
+""")
 
 
 # ---------------------------------------------------------------------------
 # Formatting helpers
 # ---------------------------------------------------------------------------
+
 
 def _toml_string(value: str) -> str:
     """Return a safely quoted TOML basic string."""
@@ -179,10 +178,7 @@ def _toml_string(value: str) -> str:
 
 def _toml_array(items: list[str]) -> str:
     """Render strings as an indented TOML array body."""
-    return "\n".join(
-        f"    {_toml_string(item)},"
-        for item in items
-    )
+    return "\n".join(f"    {_toml_string(item)}," for item in items)
 
 
 def _project_url(
@@ -204,9 +200,11 @@ def _keywords(pyproject: MaxsonPyProject) -> list[str]:
 
     return [str(item) for item in value]
 
+
 def _get_git_config(key: str) -> str | None:
     """Read a git config value if available."""
     import subprocess
+
     try:
         res = subprocess.run(
             ["git", "config", "get", key],
@@ -236,6 +234,7 @@ def _author_info(pyproject: MaxsonPyProject) -> tuple[str, str]:
         git_name or "Your Name",
         git_email or "you@example.com",
     )
+
 
 def _description(pyproject: MaxsonPyProject) -> str:
     """Return the existing project description, or a useful placeholder."""
@@ -291,6 +290,7 @@ def _changelog_url(pyproject: MaxsonPyProject) -> str:
 # Rendering
 # ---------------------------------------------------------------------------
 
+
 def render_pyproject(pyproject: MaxsonPyProject) -> str:
     """Render the canonical Maxson pyproject.toml."""
 
@@ -316,67 +316,27 @@ def render_pyproject(pyproject: MaxsonPyProject) -> str:
         name=_toml_string(pyproject.app_name),
         description=_toml_string(_description(pyproject)),
         requires_python=_toml_string(REQUIRES_PYTHON),
-
-        dependencies=_toml_array(
-            _dependencies(pyproject)
-        ),
+        dependencies=_toml_array(_dependencies(pyproject)),
         author_name=_toml_string(author_name),
         author_email=_toml_string(author_email),
-
-        classifiers=_toml_array(
-            DEFAULT_CLASSIFIERS
-        ),
-
-        keywords=_toml_array(
-            _keywords(pyproject)
-        ),
-
-        homepage=_toml_string(
-            _homepage_url(pyproject)
-        ),
-        repository=_toml_string(
-            _repository_url(pyproject)
-        ),
-        issues=_toml_string(
-            _issues_url(pyproject)
-        ),
-        changelog=_toml_string(
-            _changelog_url(pyproject)
-        ),
-
-        script_name=_toml_string(
-            _script_name(pyproject)
-        ),
-
+        classifiers=_toml_array(DEFAULT_CLASSIFIERS),
+        keywords=_toml_array(_keywords(pyproject)),
+        homepage=_toml_string(_homepage_url(pyproject)),
+        repository=_toml_string(_repository_url(pyproject)),
+        issues=_toml_string(_issues_url(pyproject)),
+        changelog=_toml_string(_changelog_url(pyproject)),
+        script_name=_toml_string(_script_name(pyproject)),
         script_target=_toml_string(
             pyproject.entry_point or "",
         ),
-
-        test_dependencies=_toml_array(
-                        DEFAULT_TEST_DEPENDENCIES
-        ),
-
-        dev_dependencies=_toml_array(
-            DEFAULT_DEV_DEPENDENCIES
-        ),
-        gui_dependencies=_toml_array(
-            OPTIONAL_GUI_DEPENDENCIES
-        ),
-
-        source_path=_toml_string(
-            f"src/{pyproject.import_name}"
-        ),
-        version_file=_toml_string(
-            f"src/{pyproject.import_name}/VERSION"
-        ),
-
+        test_dependencies=_toml_array(DEFAULT_TEST_DEPENDENCIES),
+        dev_dependencies=_toml_array(DEFAULT_DEV_DEPENDENCIES),
+        gui_dependencies=_toml_array(OPTIONAL_GUI_DEPENDENCIES),
+        source_path=_toml_string(f"src/{pyproject.import_name}"),
+        version_file=_toml_string(f"src/{pyproject.import_name}/VERSION"),
         import_raw=import_raw,
         import_name=_toml_string(import_raw),
-
-        pretty_name=_toml_string(
-            pyproject.pretty_name
-        ),
-
+        pretty_name=_toml_string(pyproject.pretty_name),
         windows_publisher_cn=_toml_string(pub_cn),
         windows_publisher_display_name=_toml_string(pub_display_name),
         windows_publisher_identity_name=_toml_string(pub_identity),
@@ -386,6 +346,7 @@ def render_pyproject(pyproject: MaxsonPyProject) -> str:
 # ---------------------------------------------------------------------------
 # Scaffold entry point
 # ---------------------------------------------------------------------------
+
 
 def run_init_pyproject(
     root_dir: Path | str | None = None,
@@ -401,7 +362,7 @@ def run_init_pyproject(
         path_pyproject = Path.cwd() / "pyproject.toml"
 
     path = write_str_to_file(
-        path = path_pyproject,
+        path=path_pyproject,
         text=text,
         overwrite=overwrite,
     )

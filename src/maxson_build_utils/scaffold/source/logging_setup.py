@@ -5,15 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 from string import Template
 
-from ...helpers import write_str_to_file, WriteResult
+from ...helpers import WriteResult, write_str_to_file
 from ...pyproject import MaxsonPyProject
 
 # -----
 # Template
 # -----
 
-LOGGING_SETUP_TEMPLATE = Template(
-    '''\
+LOGGING_SETUP_TEMPLATE = Template('''\
 # src/$import_name/logging_setup.py
 
 from __future__ import annotations
@@ -192,13 +191,13 @@ def log_traceback(logger_instance: logging.Logger | None = None) -> None:
     target = logger_instance or get_logger()
     if target.isEnabledFor(logging.DEBUG):
         traceback.print_exc(file=sys.stderr)
-'''
-)
+''')
 
 
 # -----
 # Rendering & Execution
 # -----
+
 
 def render_logging_setup_py(import_name: str) -> str:
     """Render the standard logging_setup.py template string."""
