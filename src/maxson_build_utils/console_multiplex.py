@@ -6,14 +6,17 @@
 
 from __future__ import annotations
 
-import sys
 from enum import Enum
-from pathlib import Path
 
-import pyhabitat
 RichConsole=None
 try:
     from rich.console import Console as RichConsole
+except ImportError:
+    pass
+
+BlindwindowConsole=None
+try:
+    from blindwindow.core import Console as BlindwindowConsole
 except ImportError:
     pass
 
@@ -26,17 +29,12 @@ def _console_multiplex_check(
     avoid: set[ConsoleMultiplex] | None = None,  # set
     order: list[ConsoleMultiplex] | None = None,  # ordered list
 ):
-    try:
-        from blindwindow.core import Console
-
+    if BlindwindowConsole:
         return ConsoleMultiplex.BW
-    except ImportError:
-        try:
-            from rich.console import Console
-
-            return ConsoleMultiplex.RICH
-        except ImportError:
-            return ConsoleMultiplex.NONE
+    elif RichConsole:
+        return ConsoleMultiplex.RICH
+    else:
+        return ConsoleMultiplex.NONE
 
 
 class ConsoleMultiplex(str, Enum):
