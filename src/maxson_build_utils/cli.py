@@ -37,7 +37,7 @@ from maxson_build_utils.builders import (
     validate_build_target,
 )
 from maxson_build_utils.builders.pyinstaller import run_build_from_spec
-from maxson_build_utils.helpers import PyinsMode
+#from maxson_build_utils.helpers import PyinsMode
 from maxson_build_utils.pyproject import MaxsonPyProject
 from maxson_build_utils.vendor import (
     DEFAULT_EXTRA_ARGS,
