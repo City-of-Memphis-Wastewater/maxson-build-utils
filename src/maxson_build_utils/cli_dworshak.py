@@ -1,13 +1,10 @@
 # src/maxson_build_utils/cli_dworshak.py
 from __future__ import annotations
 
-import shutil
-import subprocess
-
 import typer
 from rich.console import Console
 
-from .context import CONFIG_PATH, ENV_PATH, SECRET_PATH
+from .context import CONFIG_PATH
 
 console_stderr = Console(stderr=True)
 """
