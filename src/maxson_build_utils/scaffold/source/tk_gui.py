@@ -170,18 +170,18 @@ class GuiApp:
 
         control_frame.grid_rowconfigure(0, weight=0)
         control_frame.grid_rowconfigure(1, weight=0)
-        
+
         btn_open_browser_to_files = ttk.Button(control_frame, text="About", command=lambda: self._show_about(), width=8)
         btn_open_browser_to_files.grid(row=0, column=0, columnspan=1, pady=6, sticky='ew', padx=(0, 3))
 
         # === Action Buttons ===
         run_analysis_btn = ttk.Button(control_frame, text="▶ Run Main", command=self._run_main, style='Accent.TButton', width=16) #
         run_analysis_btn.grid(row=0, column=1, columnspan=2, pady=6, sticky='ew', padx=(0, 3))
-        
+
         path_entry_widget = create_path_entry(
-            root=self.root, 
-            control_frame=control_frame, 
-            path_var=self.entry_path, 
+            root=self.root,
+            control_frame=control_frame,
+            path_var=self.entry_path,
             path_name_str="Input Path"
         )
         path_entry_widget.grid(row=1, column=0, columnspan=3, padx=0, pady=(2, 4), sticky='ew')
@@ -204,7 +204,7 @@ class GuiApp:
             "Main",
             f"Placeholder process on path: {path_str}",
         )
-        
+
     def _show_app_dir_in_system_explorer(self) -> None:
         """
         Opens the system file explorer to the directory containing

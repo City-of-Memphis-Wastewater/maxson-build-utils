@@ -5,11 +5,11 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-logger = logging.getLogger(__name__)
-
 from ...helpers import WriteResult, write_str_to_file
 from ...pyproject import MaxsonPyProject
 from ...rendering import get_template_context, render_template
+
+logger = logging.getLogger(__name__)
 
 CONTEXT_TEMPLATE = """\
 # src/@@import_name@@/context.py

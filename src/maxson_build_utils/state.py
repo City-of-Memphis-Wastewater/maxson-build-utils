@@ -2,9 +2,9 @@
 import logging
 from pathlib import Path
 
-logger = logging.getLogger(__name__)
-
 from .config import get_config_mngr, get_persistence_mngr
+
+logger = logging.getLogger(__name__)
 
 
 def export_build_env_vars(app_filepath: Path, executable_descriptor: str) -> None:
