@@ -23,8 +23,6 @@ from maxson_build_utils.logging_setup import (
     get_logger,
 )
 
-logger = get_logger(__name__)
-
 from maxson_build_utils.builders import (
     BuildozerMode,
     TargetBuild,
@@ -107,6 +105,9 @@ from .signers import (
     sign_msix
 )
 """
+
+logger = get_logger(__name__)
+
 # console_stderr = Console(stderr=True)
 # console_stdout = Console()
 console_stderr = Console(
