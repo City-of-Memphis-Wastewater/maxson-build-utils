@@ -1,11 +1,8 @@
 # src/maxson_build_utils/scaffold/packaging/buildozer.py
 from __future__ import annotations
 
-import os
-import shutil
 from pathlib import Path
 
-from ...context import PACKAGE_DIR, PROJECT_ROOT
 from ...helpers import WriteResult, write_str_to_file
 from ...names import to_title_case
 from ...pyproject import MaxsonPyProject

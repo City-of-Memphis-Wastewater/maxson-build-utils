@@ -6,9 +6,6 @@ import logging
 from pathlib import Path
 from typing import Any, List
 
-logger = logging.getLogger(__name__)
-
-from .config import get_persistence_mngr
 from .entry import get_cli_entry_point
 from .names import to_kebab_case, to_snake_case, to_title_case
 from .state import set_description_to_disk
@@ -17,6 +14,8 @@ try:
     import tomllib  # Python 3.11+
 except ImportError:
     import tomli as tomllib  # Python 3.10 and earlier
+
+logger = logging.getLogger(__name__)
 
 
 class PyProject:
