@@ -17,12 +17,6 @@ from pyhabitat import AppMode, probe_app_mode_mgu
 from typer.models import OptionInfo
 from typer_helptree import add_typer_helptree
 
-from maxson_build_utils.logging_setup import (
-    configure_logging_all_debug,
-    configure_logging_for_application,
-    get_logger,
-)
-
 from maxson_build_utils.builders import (
     BuildozerMode,
     TargetBuild,
@@ -37,7 +31,13 @@ from maxson_build_utils.builders import (
     validate_build_target,
 )
 from maxson_build_utils.builders.pyinstaller import run_build_from_spec
-#from maxson_build_utils.helpers import PyinsMode
+from maxson_build_utils.logging_setup import (
+    configure_logging_all_debug,
+    configure_logging_for_application,
+    get_logger,
+)
+
+# from maxson_build_utils.helpers import PyinsMode
 from maxson_build_utils.pyproject import MaxsonPyProject
 from maxson_build_utils.vendor import (
     DEFAULT_EXTRA_ARGS,

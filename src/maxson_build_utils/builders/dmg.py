@@ -22,7 +22,7 @@ def build_dmg(
     if shutil.which("create-dmg") is None:
         raise RuntimeError("create-dmg is not installed. Install via: brew install create-dmg")
 
-    #settings_path = packaging_dir / "settings.json"
+    # settings_path = packaging_dir / "settings.json"
 
     output_dir.mkdir(parents=True, exist_ok=True)
     dmg_path = output_dir / f"{app_path.stem}.dmg"

@@ -7,12 +7,14 @@ import sys
 import tkinter as tk
 from pathlib import Path
 from tkinter import PhotoImage, messagebox, ttk
-#from typing import Optional
 
 import pyhabitat
 from maxson_gui_utils.resources import resource_path
 from maxson_gui_utils.tk_components.widgets import create_path_entry
 from maxson_gui_utils.tk_utils import check_frame_geometry
+
+# from typing import Optional
+
 
 try:
     from maxson_gui_utils.tk_utils import center_window_on_primary
@@ -292,7 +294,7 @@ def start_gui(time_auto_close: int = 0):
     # App Initialization
     logger.debug(f"Run {APP_NAME}")
     try:
-        #app = GuiApp(root=root)
+        # app = GuiApp(root=root)
         GuiApp(root=root)
 
     except Exception as e:

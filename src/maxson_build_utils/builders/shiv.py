@@ -1,13 +1,14 @@
 # src/maxson_build_utils/builders/shiv.py
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
-import logging
+
 import pyhabitat
 from maxson_gui_utils.resources import resource_path
 
@@ -16,6 +17,7 @@ from ..helpers import form_dynamic_name
 from ..pyproject import MaxsonPyProject
 
 logger = logging.getLogger(__name__)
+
 
 def run_command(
     cmd: list[str], check: bool = True, env: dict[str, str] | None = None
