@@ -34,6 +34,11 @@ DEFAULT_DEV_DEPENDENCIES = [
     "shiv>=1.0.8",
     "ruff>=0.7.0 ; platform_system == 'Linux' and platform_machine != 'aarch64'",
     "maxson-build-utils>=0.1.33",
+    "autopep8>=1.5.7",
+    "black>=23.3.0",
+    "flake8>=3.9.2",
+    "isort>=5.11.5",
+    "pyright>=1.1.414",
 ]
 
 DEFAULT_TEST_DEPENDENCIES = [
@@ -146,6 +151,21 @@ $import_name = [
     "data/themes/*",
     "data/themes/**/*",
 ]
+
+[tool.black]
+line-length = 100
+target-version = ["py39"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.pyright]
+include = ["src"]
+typeCheckingMode = "standard"
+pythonVersion = "3.9"
+venvPath = "."
+venv = ".venv"
 
 [tool.maxson-build-utils.names]
 import = $import_name
