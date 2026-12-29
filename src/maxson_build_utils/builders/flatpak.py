@@ -7,7 +7,6 @@ import subprocess
 from pathlib import Path
 
 import pyhabitat
-from pyhabitat import probe_app_mode_mgu
 
 from ..core.know_target import get_pyproject
 from ..vendor import run_vendor_wheels  # or internal vendoring function
@@ -18,7 +17,7 @@ logger = logging.getLogger(__name__)
 FLATPAK_DIST_DIR = Path("dist/flatpak")
 
 """
-Look here is the honest to god truth: 
+Look here is the honest to god truth:
 The ideal flatpak process involves the github runner in this repo, reusable-flatpak.yml.
 Do you actually want local flatpak builds? The tooling installation is heavy.
 The recommended Github runner YML uses the ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08 image, not the flatpat-builder CLI tool used in this file.

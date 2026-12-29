@@ -2,12 +2,12 @@
 from __future__ import annotations
 
 import logging
-import sys
+#import sys
 from enum import Enum
-from pathlib import Path
+#from pathlib import Path
 
-import pyhabitat
-from rich.console import Console
+#import pyhabitat
+#from rich.console import Console
 
 logger = logging.getLogger(__name__)
 
