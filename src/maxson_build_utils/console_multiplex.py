@@ -11,6 +11,11 @@ from enum import Enum
 from pathlib import Path
 
 import pyhabitat
+RichConsole=None
+try:
+    from rich.console import Console as RichConsole
+except ImportError:
+    pass
 
 #CONSOLE = get_console_multiplexed(force=None, avoid=None, order=None)
 CONSOLE = get_console(force=None, avoid=None, order=None)
@@ -43,7 +48,7 @@ class ConsoleMultiplex(str, Enum):
 def _get_consoles_by_console_multiplex(
     console_multiplex: ConsoleMultiplex = ConsoleMultiplex.NONE,
 ) -> tuple[
-    Console, Console
+    RichConsole, RichConsole
 ]:  # all types are rich.console.Console, but we should probabky have a dummy type in case the rich import fails? or that would defeat thw purpose of type checking. mayne rich should be required, unless there is a non-rich Console, but that might be beyond the bounds of this design, which relies in rich.
     """Return console_stderr and console_stdout in tuple"""
     if console_multiplex == ConsoleMultiplex.RICH:

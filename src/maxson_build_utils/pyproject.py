@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
-from typing import Any, List
+from typing import Any
 
 from .entry import get_cli_entry_point
 from .names import to_kebab_case, to_snake_case, to_title_case
