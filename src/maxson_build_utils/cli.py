@@ -51,13 +51,8 @@ from maxson_build_utils.vendor import (
 from ._version import __version__
 from .cli_dworshak import dworshak_config as run_dworshak_config
 from .context import (
-    APP_DIR,
     APP_NAME,
-    APP_NAME_PRETTY,
-    CONFIG_PATH,
     DESCRIPTION_STR,
-    ENV_PATH,
-    SECRET_PATH,
 )
 from .gui_multiplex import GuiInterface
 from .helpers import PyinsMode, form_dynamic_name, print_write_results
