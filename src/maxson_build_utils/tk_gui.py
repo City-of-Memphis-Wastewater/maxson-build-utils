@@ -7,9 +7,8 @@ import sys
 import tkinter as tk
 from pathlib import Path
 from tkinter import PhotoImage, messagebox, ttk
-from typing import Optional
+#from typing import Optional
 
-import maxson_gui_utils as mgu
 import pyhabitat
 from maxson_gui_utils.resources import resource_path
 from maxson_gui_utils.tk_components.widgets import create_path_entry
@@ -27,7 +26,7 @@ except ImportError:
 import logging
 
 from ._version import __version__, get_version
-from .context import APP_DIR, APP_NAME, CONFIG_PATH, IMPORT_NAME
+from .context import APP_DIR, APP_NAME, CONFIG_PATH
 
 # --- Core Imports ---
 
@@ -293,7 +292,9 @@ def start_gui(time_auto_close: int = 0):
     # App Initialization
     logger.debug(f"Run {APP_NAME}")
     try:
-        app = GuiApp(root=root)
+        #app = GuiApp(root=root)
+        GuiApp(root=root)
+
     except Exception as e:
         print(f"Critical Startup Error: {e}", file=sys.stderr)
         logging.debug(f"Startup Error: {e}")
@@ -345,7 +346,7 @@ def start_gui(time_auto_close: int = 0):
             try:
                 hwnd = root.winfo_id()
                 ctypes.windll.user32.SetForegroundWindow(hwnd)
-            except:
+            except Exception:
                 pass
 
         if time_auto_close > 0:
