@@ -645,24 +645,24 @@ wheels = [
 
 [[package]]
 name = "dworshak-config"
-version = "0.2.8"
+version = "0.2.9"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "json-repair", version = "0.44.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
     { name = "json-repair", version = "0.62.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/30/32/cea4d714abd0aaa2696283f907778b73a7a70626a2b6168dde77b92b3d12/dworshak_config-0.2.8.tar.gz", hash = "sha256:dadce1a05124595066a82f5a1766394ff7c7d7a76ccee9dbb6e45a517d1f54a4", size = 10669, upload-time = "2026-06-05T20:11:14.453Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/53/7e/5f90e7b393a3b95d2f29125c0964d61038d60271f762628543a3b22b3931/dworshak_config-0.2.9.tar.gz", hash = "sha256:4fe83ed2f97fce10d13f5a5c335e5a1e8e8aaa9d6a6ea7b69ff329f18e5ecd92", size = 11003, upload-time = "2026-12-28T21:51:24.465Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ed/8b/cab8bc50432e7f612e41635b3778ab833960a6fe73402b33b0485f4605af/dworshak_config-0.2.8-py3-none-any.whl", hash = "sha256:7e956d9bf6087931dfefb4a53aaa5d5a1edcc3c9d8f0ba92b16293be1c4265d6", size = 10174, upload-time = "2026-06-05T20:11:13.433Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/1e/104082c29916d496b6d4b94d76794eb20631cb7418abbeb4c09b4a50f981/dworshak_config-0.2.9-py3-none-any.whl", hash = "sha256:b88299e74cf0e6a9ee6a8c0722895df5bacf448b76d4dcf656cb7112f38d90d3", size = 10318, upload-time = "2026-12-28T21:51:23.54Z" },
 ]
 
 [[package]]
 name = "dworshak-env"
-version = "0.1.8"
+version = "0.1.9"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/3c/73/dd6c90aeae360769c2cc6ee4212caa667c76790e63d01663f88daefabd9a/dworshak_env-0.1.8.tar.gz", hash = "sha256:617947c0436b9e1abc03eaca305656abd4e5563668a967aab1a5aa51e294c53d", size = 11556, upload-time = "2026-06-05T20:07:24.08Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/61/4f/5b0b90ff0deffc476a0f7d2860f4cafb6dfe0e77bb4928bb1a124fdc574f/dworshak_env-0.1.9.tar.gz", hash = "sha256:90e553468507ac8ee9929d4534eb7eea4065679c08359ed2f9c674e232511d31", size = 12211, upload-time = "2026-12-28T21:17:57.79Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6c/7f/e045125bef93ed51ff1338479c16d5a52d804f7b17a63a42f660ad0c014e/dworshak_env-0.1.8-py3-none-any.whl", hash = "sha256:10842812dd926b9909fc2b7b568f8c035bc204291cb3b3013ba16820b88dd026", size = 10161, upload-time = "2026-06-05T20:07:22.883Z" },
+    { url = "https://files.pythonhosted.org/packages/00/5c/6b633823fa6951c787762581e752e9471fd60529dd0402a75564ce799208/dworshak_env-0.1.9-py3-none-any.whl", hash = "sha256:b2f6a4a4a9315fc50974aecae69a60324a4ba10a5bcdc4fc2919818f034202e6", size = 10659, upload-time = "2026-12-28T21:17:56.867Z" },
 ]
 
 [[package]]
@@ -974,19 +974,19 @@ dev = [
 requires-dist = [
     { name = "blindwindow", specifier = ">=0.1.5" },
     { name = "buildozer", marker = "extra == 'buildozer'" },
-    { name = "dworshak-config", specifier = ">=0.2.8" },
-    { name = "dworshak-env", specifier = ">=0.1.8" },
+    { name = "dworshak-config", specifier = ">=0.2.9" },
+    { name = "dworshak-env", specifier = ">=0.1.9" },
     { name = "kivy", marker = "extra == 'kivy'", specifier = ">=2.3.1" },
     { name = "maxson-gui-utils", marker = "extra == 'gui'", specifier = ">=0.1.25" },
     { name = "msgspec", marker = "python_full_version >= '3.9' and extra == 'web'", specifier = ">=0.19.0" },
-    { name = "pyhabitat", specifier = ">=1.3.13" },
+    { name = "pyhabitat", specifier = ">=1.3.18" },
     { name = "pyinstaller", marker = "extra == 'pyinstaller'", specifier = ">=6.17.0" },
     { name = "python-multipart", marker = "extra == 'web'", specifier = ">=0.0.20" },
     { name = "starlette", marker = "python_full_version == '3.9.*' and extra == 'web'", specifier = ">=0.47.3" },
     { name = "starlette", marker = "python_full_version >= '3.10' and extra == 'web'", specifier = ">=0.50.0" },
     { name = "typer", marker = "python_full_version < '3.10'", specifier = ">=0.22.0,<0.24.0" },
     { name = "typer", marker = "python_full_version >= '3.10'", specifier = ">=0.27.0" },
-    { name = "typer-helptree", specifier = ">=0.2.12" },
+    { name = "typer-helptree", specifier = ">=0.2.15" },
     { name = "uvicorn", marker = "python_full_version >= '3.9' and extra == 'web'", specifier = ">=0.34.3" },
 ]
 provides-extras = ["pyinstaller", "gui", "web", "kivy", "buildozer"]
@@ -1235,11 +1235,11 @@ wheels = [
 
 [[package]]
 name = "pyhabitat"
-version = "1.3.13"
+version = "1.3.18"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b5/3b/7082deed5c4e1112a9b78b3de508a9b6aec5aa1485b8abb9eeecab4ab256/pyhabitat-1.3.13.tar.gz", hash = "sha256:bd4e34fc1a1ccbac6910501f2f4dcf9543d66ea709b3603be804972f624dc6f0", size = 40141, upload-time = "2026-09-18T02:25:21.956Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/76/dd/39056f83d950521a2d03e68bbef308b897f88cee80900f551096fdeec1da/pyhabitat-1.3.18.tar.gz", hash = "sha256:7d8678f1db37274de3a63f9d15c97a9b25be0f266cff4142f3b5d0059308ddfb", size = 40861, upload-time = "2026-12-27T06:07:42.831Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1d/34/328f53a8e3d137ce2177efaf29fecb8bb1511d404791e12075d46c34c465/pyhabitat-1.3.13-py3-none-any.whl", hash = "sha256:ab360d2175626c98e77b76732ba539209a137e45258dc5f2889d02ce3f73ebc2", size = 42368, upload-time = "2026-09-18T02:25:20.605Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/96/77faa420d51faf8025c7d0c8fe5859acd6975a45fe40ce373822f96a2190/pyhabitat-1.3.18-py3-none-any.whl", hash = "sha256:67e222bc1110b745e0316b25ccc089122ecaee466359b6d92c4a74f4fcf0d209", size = 43555, upload-time = "2026-12-27T06:07:41.317Z" },
 ]
 
 [[package]]
@@ -1669,7 +1669,7 @@ wheels = [
 
 [[package]]
 name = "typer-helptree"
-version = "0.2.12"
+version = "0.2.15"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click", version = "8.1.8", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
@@ -1679,9 +1679,9 @@ dependencies = [
     { name = "typer", version = "0.23.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
     { name = "typer", version = "0.27.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a0/70/8a9e2da648f6a63d5ea140520557d9895e07b3246922322ce16e877e678c/typer_helptree-0.2.12.tar.gz", hash = "sha256:2677bd412f6c1a0481ccc1912a2e7968c57a1f8221801804bb4ac4de24b5c519", size = 12480, upload-time = "2026-08-04T23:24:35.125Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c9/7a/b67298eb38b122318138c90f5c47da445b5377f910b9be54e91516d3e653/typer_helptree-0.2.15.tar.gz", hash = "sha256:8feaadd1f0eeeb01471589b7841b3ed8891f4f4801003bfd284ebcccd93ccb79", size = 12627, upload-time = "2026-12-27T06:28:11.68Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/29/01/9c1452db9fa5504945cbce123dbd5f9e01ea10f6c7379210794df15eed3a/typer_helptree-0.2.12-py3-none-any.whl", hash = "sha256:b328673474234c4c60994a34e52091e1eb530efb533294cd916f0f4d88e5cd59", size = 14371, upload-time = "2026-08-04T23:24:33.869Z" },
+    { url = "https://files.pythonhosted.org/packages/43/87/54f97924f3c00bc67ac41916e867cc859082b76e2eb7fdfeea36460bab29/typer_helptree-0.2.15-py3-none-any.whl", hash = "sha256:35664a1aef5a272e7107c9259f2be08a6f843223c401cbd763cacbeae1125bbd", size = 14122, upload-time = "2026-12-27T06:28:10.543Z" },
 ]
 
 [[package]]
