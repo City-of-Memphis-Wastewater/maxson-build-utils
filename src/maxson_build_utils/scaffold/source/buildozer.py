@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ...core.know_target import get_import_name, get_src_dir, get_target_project_root
 from ...helpers import WriteResult, write_str_to_file
-from ...vendor import VENDOR_SITE_PACKAGES_DIR
+#from ...vendor import VENDOR_SITE_PACKAGES_DIR
 
 ROOT_MAIN_PY_TEMPLATE = """\
 # main.py
