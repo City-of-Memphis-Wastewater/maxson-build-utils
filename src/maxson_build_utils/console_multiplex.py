@@ -12,7 +12,8 @@ from pathlib import Path
 
 import pyhabitat
 
-CONSOLE = get_console_multiplexed(force=None, avoid=None, order=None)
+#CONSOLE = get_console_multiplexed(force=None, avoid=None, order=None)
+CONSOLE = get_console(force=None, avoid=None, order=None)
 
 
 def _console_multiplex_check(
@@ -78,6 +79,4 @@ def get_consoles(
 
 
 def demo():
-    from .console import ConsoleMultiplex, get_consoles
-
     console_stderr, console_stdout = get_consoles()
