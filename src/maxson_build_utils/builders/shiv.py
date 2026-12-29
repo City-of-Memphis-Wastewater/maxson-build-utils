@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-
+import logging
 import pyhabitat
 from maxson_gui_utils.resources import resource_path
 

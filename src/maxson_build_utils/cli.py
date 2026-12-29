@@ -119,7 +119,7 @@ try:
     # Capture process-level prints & Typer help screens
     install_stream_wrappers()  # defaults to same path as get_spool_path()
     logger.debug("[CLI] Installed stream wrappers targeting default spool: %s", get_spool_path())
-except:
+except Exception:
     print("blindwindow failed to install stream wrappers.")
 
 app_mode = probe_app_mode_mgu()

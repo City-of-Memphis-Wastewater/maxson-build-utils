@@ -4,7 +4,6 @@ from __future__ import annotations
 import logging
 import sys
 import traceback
-from pathlib import Path
 
 from .context import IMPORT_NAME, LOG_FILE_PATH
 
